@@ -90,7 +90,7 @@ export class Tags {
       const stop = task.stops[state.step];
       add(stop.part, stop.side === 'right' ? 'right' : 'left', `${state.step + 1}. ${stop.title}`, { points: anchors(task, stop, this.middles) });
     }
-    if (state.view === 'explore' && state.part && !state.tags) add(state.part, state.side, REGIONS[state.part].name);
+    if (state.view === 'explore' && state.part && !state.tags) add(state.part, state.side, REGIONS[state.part].name, { picked: true, cutBy: state.cut });
     this.tags = wanted.map(({ part, text, ...more }) => {
       const node = make('span', {}, text);
       node.style.setProperty('--dot', state.view === 'functions' ? '#ffb52e' : GROUPS[REGIONS[part.name].group].color);
@@ -102,16 +102,32 @@ export class Tags {
     this.holder.replaceChildren(svg('svg', {}, ...this.lines, ...this.dots), ...this.tags.map(({ node }) => node));
   }
 
-  place() {
+  /** Puts the dot on a spot of the picked part that is really in sight. Looked for again whenever the brain comes to rest. */
+  pin(tag, camera, moving) {
+    const { part } = tag;
+    if (tag.cutBy && this.onFace({ face: [part] })) return true;
+    const key = keyOf(part.name, part.side);
+    if (!moving || this.pinned?.key !== key) this.pinned = { key, spot: this.brain.spot(part, camera.position) };
+    const { spot } = this.pinned;
+    if (spot) this.at.copy(spot).add(part.holder.position).applyMatrix4(this.brain.group.matrixWorld);
+    return Boolean(spot);
+  }
+
+  /** `moving` is true while the camera is still on its way. */
+  place(moving = false) {
     if (!this.tags.length) return;
     const { camera } = this.stage.orbit;
-    const { clientWidth, clientHeight } = this.stage.canvas;
+    const { clientWidth, clientHeight } = this.stage.room;
     // A cut face can only be named while it is turned toward you.
     const { x: a, y: b, z: c } = this.brain.cut.value;
     const eye = this.look.copy(camera.position).applyMatrix4(this.back.copy(this.brain.group.matrixWorld).invert()).normalize();
     const faceOn = eye.dot(this.spot.set(a, b, c)) > 0.35;
     const spots = this.tags.map((tag) => {
       if (tag.face && faceOn) return { tag, near: this.onFace(tag), ...this.stage.project(this.at) };
+      if (tag.picked) {
+        const near = this.pin(tag, camera, moving);
+        return { tag, near, ...this.stage.project(near ? this.at : this.brain.place(tag.part, this.at)) };
+      }
       if (tag.choices) {
         const near = this.settle(tag, camera);
         return { tag, near, ...this.stage.project(this.at) };
@@ -139,7 +155,7 @@ export class Tags {
       line.style.display = dot.style.display = node.hidden ? 'none' : '';
     }
     for (const spot of shown) spot.wide = spot.tag.node.offsetWidth;
-    if (small) this.gather(shown, clientWidth, clientHeight - 74);
+    if (small) this.gather(shown, clientWidth, clientHeight - 12 - (this.stage.foot ?? 0));
     else this.line(shown, clientWidth, clientHeight - 96, alone);
   }
 

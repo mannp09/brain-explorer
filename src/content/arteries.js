@@ -9,6 +9,7 @@ export const ARTERIES = {
     signs: [
       said('Weakness of the opposite leg, more than the arm.', 'acaSigns'),
       said('Little drive to move or speak, when the inner frontal lobe is hit.', 'frontalSyndrome'),
+      said('Loss of bladder control can occur.', 'ischemic'),
     ],
     note: said('Uncommon: under 5% of strokes in most counts.', 'acaCount', 'acaStroke'),
   },
@@ -16,9 +17,9 @@ export const ARTERIES = {
     name: 'Middle Cerebral Artery', short: 'Middle', color: '#ff7a70',
     feeds: said('The outer face of the frontal, parietal and temporal lobes, and the basal ganglia.', 'mca'),
     signs: [
-      said('Weakness of the opposite side. The face and arm areas sit on the outer surface it feeds.', 'motor', 'mca'),
+      said('Weakness of the opposite side, face and arm more than leg, with numbness and loss of the opposite half of the view.', 'ischemic', 'motor', 'mca'),
       said('On the side for language, usually the left: trouble speaking or understanding.', 'stroke', 'wernickeAphasia'),
-      said('Neglect: one side of the world, usually the left, goes unnoticed.', 'stroke', 'neglectSide'),
+      said('Neglect: one side of the world, usually the left, goes unnoticed. Usually after damage on the right.', 'stroke', 'neglectSide', 'ischemic'),
     ],
     note: said('The artery most often involved in stroke. FAST was built around it.', 'mca', 'mcaStroke'),
   },
@@ -27,6 +28,7 @@ export const ARTERIES = {
     feeds: said('The occipital lobe, the underside of the temporal lobe, the hippocampus and the thalamus.', 'pcaStroke', 'pca'),
     signs: [
       said('Loss of the opposite half of the view, in both eyes. The center is sometimes spared.', 'vision', 'homonymous'),
+      said('Memory can suffer.', 'ischemic'),
       said('FAST does not ask about sight, so this one can slip by.', 'fast', 'fastMisses'),
     ],
     note: said('In about seven of ten people both branch from the basilar artery.', 'pca'),

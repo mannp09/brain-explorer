@@ -4,6 +4,8 @@ import { PARTS } from '../core/atlas.js';
 import { mriTone, windowed } from '../core/volume.js';
 import { WINDOWS } from '../content/scans.js';
 
+export const BONE = 150; // Hounsfield units, above anything soft
+
 export class Painter {
   constructor(grid, labels) {
     Object.assign(this, { grid, labels });
@@ -43,7 +45,8 @@ export class Painter {
       const gray = table[kept.gray[i]];
       const code = kept.code[i];
       const c = code * 4;
-      const a = tint[c + 3];
+      // The map was drawn on another head. Where this one has bone there is no brain to color.
+      const a = tone !== 'mri' && this.units[kept.gray[i]] > BONE ? 0 : tint[c + 3];
       const lift = a * (0.42 + (0.58 * gray) / 255);
       data[j] = gray * (1 - a) + tint[c] * lift;
       data[j + 1] = gray * (1 - a) + tint[c + 1] * lift;

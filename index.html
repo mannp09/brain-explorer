@@ -40,7 +40,7 @@
         <p class="lede">A brain you can take apart, scan and light up.</p>
       </div>
 
-      <div class="content">
+      <div class="content first" id="first">
         <div class="seg modes" id="modes" role="group" aria-label="View"></div>
 
         <p class="notice" id="notice" hidden>This browser cannot draw in 3D. Everything else works.</p>
@@ -56,13 +56,20 @@
               <div class="panes" id="panes" hidden></div>
               <div class="wait" id="wait" role="status"><i></i><span>Loading The Brain</span><button type="button" class="pill" id="again" hidden>Try Again</button></div>
             </div>
-            <p class="brief" id="brief" hidden><i class="dot"></i><b id="brief-name"></b><button type="button" class="pill" id="more">Details</button></p>
             <div class="strip" id="strip"></div>
+            <div class="brief" id="brief" hidden>
+              <div aria-live="polite">
+                <h2 id="brief-name"></h2>
+                <p id="brief-line"></p>
+              </div>
+              <button type="button" class="round" id="clear" aria-label="Clear The Pick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
+              <button type="button" class="pill" id="more" aria-controls="card" aria-expanded="false">More</button>
+            </div>
           </div>
           <aside class="card side" id="card" aria-label="Details"></aside>
         </div>
-        <p class="note foot">For learning, not medical advice. If you think someone is having a stroke, call 911.</p>
       </div>
+      <p class="content note foot">For learning, not medical advice. If you think someone is having a stroke, call 911.</p>
     </section>
 
     <section class="tile" id="compare" aria-labelledby="compare-title">

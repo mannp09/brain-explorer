@@ -19,7 +19,7 @@ export const TASKS = [
   {
     id: 'touch', name: 'Feel A Tap On Your Left Hand', plain: said('Touch crosses over too, before it reaches the cortex.', 'touch'),
     stops: [
-      stop('brainstem', 'mid', 'Cross Over', 'Fine touch climbs the spinal cord on its own side, then crosses in the medulla.', ['touch']),
+      stop('brainstem', 'mid', 'Cross Over', 'Fine touch climbs the spinal cord on its own side, then crosses in the medulla. Pain and temperature cross in the spinal cord instead.', ['touch']),
       stop('thalamus', 'right', 'Relay', 'The signal stops in the thalamus.', ['cns', 'thalamus']),
       stop('postcentral', 'right', 'Feel It', 'The touch strip on the right works out where and what.', ['cns', 'touch']),
     ],

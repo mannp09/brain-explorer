@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
 import { ARTERIES, FAST } from '../src/content/arteries.js';
 import { TASKS } from '../src/content/functions.js';
-import { GROUPS, REGIONS } from '../src/content/regions.js';
+import { ALSO, GROUPS, REGIONS } from '../src/content/regions.js';
 import * as scans from '../src/content/scans.js';
 import { SOURCES } from '../src/content/sources.js';
 import { numberSources } from '../src/core/cite.js';
@@ -99,4 +99,11 @@ test('the MRI notice is on the page word for word', () => {
   const [, notice] = read('../DATA-LICENSES.md').match(/^> (Copyright \(C\) .+)$/m);
   assert.ok(notice.length > 600);
   assert.ok(read('../index.html').includes(notice));
+});
+
+test('the other names people search by belong to real parts', () => {
+  for (const [name, words] of Object.entries(ALSO)) {
+    assert.ok(REGIONS[name], name);
+    assert.equal(words, words.toLowerCase(), name);
+  }
 });

@@ -10,12 +10,13 @@
 .work { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
 .stage { position: relative; flex: 1 1 0; min-height: 0; border-radius: 28px; overflow: hidden; background: #000; }
 .stage::after { content: ''; position: absolute; z-index: 2; inset: 0; border-radius: 28px; pointer-events: none; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.09); }
-.room { position: absolute; inset: 0; opacity: 0; transition: opacity 0.6s; }
+.room { position: absolute; inset: 0; overflow: hidden; opacity: 0; transition: opacity 0.6s; }
 .ready .room { opacity: 1; }
 .room canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; -webkit-user-select: none; user-select: none; }
 .room canvas.on { cursor: pointer; }
 .room canvas:active { cursor: grabbing; }
-.room canvas:focus-visible { outline-offset: -4px; border-radius: 28px; }
+.room canvas:focus-visible { outline: none; }
+.room:has(canvas:focus-visible) { outline: 2px solid var(--blue); outline-offset: -4px; border-radius: 28px; }
 
 .tip { position: absolute; left: 0; top: 0; z-index: 2; padding: 7px 13px; border-radius: 12px; background: rgb(44 44 46 / 0.95); font-size: 13px; font-weight: 600; line-height: 1.35; white-space: nowrap; pointer-events: none; }
 .tip span { display: block; font-weight: 500; color: #c7c7cc; }
@@ -116,6 +117,11 @@ input[type='range']::-moz-range-thumb { width: 20px; height: 20px; border: 0; bo
 .list summary span { margin-left: auto; font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .list summary::after { content: ''; width: 7px; height: 7px; margin: -3px 4px 0 2px; border: solid var(--ink-2); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform 0.2s; }
 .list [open] summary::after { transform: translateY(3px) rotate(-135deg); }
+.search { width: 100%; min-height: 44px; padding: 0 18px; border: 0; border-radius: 22px; background: var(--well); color: var(--ink); font: inherit; font-size: 16px; font-weight: 500; letter-spacing: inherit; -webkit-appearance: none; appearance: none; }
+.search::placeholder { color: var(--ink-2); opacity: 1; }
+.search:focus-visible { outline-offset: -2px; }
+.side > .items { margin-inline: -10px; }
+.side > .items button { display: flex; align-items: center; gap: 10px; padding-left: 10px; }
 .items { display: grid; padding-bottom: 10px; }
 .items button { min-height: 44px; padding: 0 10px 0 27px; border: 0; border-radius: 12px; background: none; text-align: left; font-size: 15px; font-weight: 600; transition: background-color 0.2s; }
 .items button:hover { background: var(--well); }
@@ -153,38 +159,107 @@ input[type='range']::-moz-range-thumb { width: 20px; height: 20px; border: 0; bo
 .bad { color: var(--down); }
 
 .foot { margin-top: 14px; text-align: center; }
+.tools { display: contents; }
+.thread { display: none; }
+
 #lab { padding-bottom: clamp(40px, 5vw, 64px); }
 
-@media (max-width: 1000px) {
-  .lab { grid-template-columns: 1fr; grid-template-rows: auto; height: auto; }
-  .stage { flex: none; height: clamp(300px, 50svh, 600px); }
-  .side { overflow: visible; scroll-margin-top: 60px; }
-  /* The card is below the brain here, so the name sits right under it and the quiz question goes on top. */
-  .brief:not([hidden]) { display: flex; align-items: center; gap: 9px; padding-left: 8px; font-size: 16px; line-height: 1.25; }
-  .brief .pill { margin-left: auto; }
-  .lab[data-view='quiz'] .side { order: -1; }
-  .lab[data-view='quiz'] .choices { grid-template-columns: 1fr 1fr; }
-  .lab[data-view='quiz'] .choices .pill { padding: 6px 10px; white-space: normal; line-height: 1.2; }
-  .items { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* The pill around a row of buttons is 44 px tall. Its buttons take taps over all of it. */
+.seg button { position: relative; }
+.seg button::after { content: ''; position: absolute; inset: -3px 0; }
+
+/* A wide but low screen: less title, so the controls still fit under the brain. */
+@media (min-width: 1001px) and (max-height: 820px) {
+  .hero { padding-block: 8px 10px; }
+  .hero h1 { font-size: 30px; }
+  .hero .lede { margin-top: 2px; font-size: 15px; }
+  .modes { margin-bottom: 10px; }
+  .lab { height: clamp(430px, calc(100svh - 192px), 640px); }
 }
-@media (max-width: 734px) {
-  .modes { width: 100%; }
-  .tags span { padding-block: 3px; font-size: 12px; }
-  .modes button { flex: 1; min-width: 0; padding: 0 4px; font-size: 13px; }
-  .strip { gap: 8px; }
+
+/* Up to here the picture, its controls and the panel share one screen, top to bottom.
+   The panel shows a name and a line, and opens for the rest. The picture gives up room for it and is never covered. */
+@media (max-width: 1000px) {
+  .hero { padding: 6px 22px 10px; }
+  .hero h1 { font-size: 28px; }
+  .hero .lede { margin-top: 2px; font-size: 15px; }
+  .modes { width: 100%; margin-bottom: 8px; }
+  .modes button { flex: 1; min-width: 0; }
+  .lab { display: flex; flex-direction: column; gap: 8px; height: max(400px, calc(100svh - 196px)); }
+  .work { display: contents; }
+  .stage { flex: 1 1 0; border-radius: 22px; }
+  .stage::after, .room:has(canvas:focus-visible) { border-radius: 22px; }
+  .views { bottom: 8px; }
+  .views button { min-height: 44px; }
+  .lab:is([data-sheet='more'], [data-sheet='find']) .views { display: none; }
+
+  .strip { flex: none; gap: 8px; }
+  .strip .note { display: none; }
   .strip .group { width: 100%; }
   .strip .group > .seg, .strip .group > .pill, .strip .group > .cta { flex: 1 1 auto; }
-  .strip .seg button { flex: 1; padding: 0 6px; font-size: 13px; }
-  .strip .note { text-align: center; }
+  .strip .seg button { flex: 1; padding: 0 6px; }
+  .strip select { width: 100%; }
+  .bar { display: flex; gap: 8px; width: 100%; }
+  .bar .pill { flex: 1 1 auto; padding: 0 12px; }
+  .pill[aria-expanded='true'] { background: var(--ink); color: #000; }
+  .tools { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
+  .lab:not([data-sheet='tools']) .tools, .lab:is([data-sheet='tools'], [data-sheet='find']) .brief { display: none; }
   .cuts { width: 100%; }
-  .slide { flex: 1 1 140px; }
+  .slide { flex: 1 1 150px; }
   .slide input { width: 100%; min-width: 0; flex: 1; }
-  .views { width: calc(100% - 20px); }
-  .views button { flex: 1; padding: 0 4px; font-size: 12px; min-height: 44px; }
-  .side { padding: 20px; }
+  .strip .keysfour { width: 100%; }
+
+  .brief:not([hidden]) { flex: none; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) auto; gap: 0 10px; min-height: 116px; padding: 12px 12px 12px 18px; border-radius: 22px; background: var(--card); }
+  .brief > div { grid-area: 1 / 1 / 3 / 2; }
+  .brief h2 { font-size: 18px; line-height: 1.25; letter-spacing: -0.02em; text-wrap: wrap; }
+  .picked h2::before { content: ''; display: inline-block; width: 9px; height: 9px; margin: 0 8px 1px 0; border-radius: 50%; background: var(--dot); }
+  .brief p { margin-top: 3px; font-size: 15px; line-height: 1.4; color: #d2d2d7; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+  .brief.long p { -webkit-line-clamp: 2; }
+  .brief .pill { grid-area: 2 / 2; align-self: end; min-width: 66px; background: var(--well); }
+  .brief .round { grid-area: 1 / 2; justify-self: end; background: none; color: var(--ink-2); }
+  .brief .pill[aria-expanded='true'] { background: var(--ink); }
+  .lab[data-sheet='more'] .brief { min-height: 0; padding-block: 8px; margin-bottom: -8px; border-radius: 22px 22px 0 0; align-items: center; }
+  .lab[data-sheet='more'] .brief > div { grid-area: 1 / 1; }
+  .lab[data-sheet='more'] .brief .pill { grid-area: 1 / 2; align-self: center; }
+  .lab[data-sheet='more'] .brief p, .lab[data-sheet='more'] .brief .round { display: none; }
+
+  .side { display: none; gap: 14px; padding: 16px 18px; border-radius: 22px; }
+  .lab:is([data-sheet='more'], [data-sheet='find'], [data-view='quiz']) .side, .lab.flat:not(.slices) .side { display: flex; }
+  .lab:is([data-sheet='more'], [data-sheet='find']) .side { flex: 1.2 1 0; min-height: 0; }
+  .lab:is([data-view='functions'], [data-view='blood'], [data-view='scans'])[data-sheet='more'] .side { flex-grow: 0.9; }
+  .lab[data-sheet='more'] .side { padding-top: 6px; border-radius: 0 0 22px 22px; }
+  .back { margin-block: -8px -14px; }
+  /* Said once already, in the head of the panel or in the row under the picture. */
+  .lab:not(.flat, [data-view='quiz']) .side > h2, .lab:not(.flat) .side .name h2 { display: none; }
+  .lab:not(.flat) .twin, .lab:is([data-view='functions'], [data-view='scans']) .twin { display: none; }
+  .lab:not(.flat)[data-sheet='find'] .side > h2 + .quiet { display: none; }
+  .side h2 + .quiet { margin-top: 0; }
+  .lab:not(.flat) .thread { display: block; }
+  .side .spot { padding: 0; background: none; }
+  .spot > :not(.pill) { display: none; }
+  .side .spot .pill { margin: 0; }
+  .items { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  /* Quiz: the picture on top, the question and its answers right under it, always the same size. */
+  .lab[data-view='quiz'] .side { flex: 0 0 min(248px, 54%); gap: 10px; }
+  .lab[data-view='quiz'] h2 { font-size: 22px; }
+  .lab[data-view='quiz'] h2 + .quiet { margin-top: -6px; }
+  .lab[data-view='quiz'] .choices { grid-template-columns: 1fr 1fr; }
+  .lab[data-view='quiz'] .choices .pill { padding: 6px 10px; white-space: normal; line-height: 1.2; }
+  .told .choices .pill:not(.right, .wrong) { display: none; }
+  .told .side .cta { position: sticky; bottom: 0; margin-top: auto; }
+}
+@media (max-width: 734px) {
+  .modes button { padding: 0 4px; font-size: 13px; }
+  .tags span { padding-block: 3px; font-size: 12px; }
+  .strip .seg button { font-size: 13px; }
+  .views { width: calc(100% - 16px); }
+  .views button { flex: 1; padding: 0 4px; font-size: 12px; }
   .items { grid-template-columns: 1fr; }
   .items button { padding-block: 6px; }
-  /* One slice at a time, picked below the stage. */
+}
+/* One slice at a time, picked under or beside the picture. */
+@media (max-width: 734px), (max-width: 1000px) and (max-height: 500px) {
   .pick { display: flex; width: 100%; }
   .stage .panes { grid-template: 1fr / 1fr; }
   .stage .pane { display: none; }
@@ -192,29 +267,49 @@ input[type='range']::-moz-range-thumb { width: 20px; height: 20px; border: 0; bo
   .stage[data-view='scans'] .room { inset: 0; }
   .stage[data-view='scans']:not([data-pane='room']) .room { visibility: hidden; }
 }
+/* The bar on top of the page has the title already, so a short screen gives that room to the brain. */
+@media (max-width: 734px) and (max-height: 760px), (max-width: 1000px) and (max-height: 500px) {
+  .hero { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  #lab { padding-top: 6px; }
+  .lab { height: max(400px, calc(100svh - 124px)); }
+}
+/* A tablet held upright has room for every control. */
+@media (min-width: 735px) and (max-width: 1000px) and (min-height: 501px) {
+  .lab:not([data-sheet='tools']) .tools { display: flex; }
+  .bar [data-key='tools'] { display: none; }
+  .tools .group { flex-wrap: nowrap; }
+  .tools .cuts { width: auto; }
+  .tools .slide { flex-basis: 100px; }
+}
 @media (max-width: 350px) {
   .modes button { flex: 1 1 auto; padding: 0 6px; font-size: 12px; letter-spacing: -0.03em; }
+  .strip .seg button { font-size: 12px; padding: 0 4px; }
+  .brief h2 { font-size: 17px; }
+  .bar { gap: 6px; }
+  .bar .pill, .strip .group > .pill { padding: 0 10px; font-size: 13px; }
+  .first { padding-inline: 14px; }
   .nav nav { gap: 0; }
   .nav nav a { padding-inline: 4px; font-size: 12px; }
   .nav-inner { padding-inline: 16px; }
 }
-/* The pill around a row of buttons is 44 px tall. Its buttons take taps over all of it. */
-.seg button { position: relative; }
-.seg button::after { content: ''; position: absolute; inset: -3px 0; }
-/* A phone on its side: the brain and the card next to each other. */
-@media (orientation: landscape) and (max-height: 500px) and (min-width: 640px) {
-  .hero { padding-block: 8px; }
-  .hero h1 { font-size: 26px; }
-  .hero .lede { display: none; }
-  .modes { margin-bottom: 10px; }
-  .lab { grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(290px, 38%); gap: 14px; height: auto; }
-  .stage { height: calc(100svh - 24px); min-height: 260px; }
-  .side { overflow-y: auto; height: calc(100svh - 24px); min-height: 260px; padding: 18px; }
-  .lab[data-view='quiz'] .side { order: 0; }
-  .lab[data-view='quiz'] .choices { grid-template-columns: 1fr; }
-  .items { grid-template-columns: 1fr; }
-  .side .pill { padding-inline: 12px; }
-  .keysfour .pill { gap: 6px; padding-inline: 10px; }
-  .brief:not([hidden]) { display: none; }
-  .lab.flat:not(.slices) .side { height: auto; }
+/* A phone on its side: the picture on the left, everything else beside it. */
+@media (max-width: 1000px) and (max-height: 500px) and (orientation: landscape) {
+  .first { display: grid; grid-template: auto auto auto minmax(0, 1fr) / minmax(0, 1fr) minmax(300px, 44%); gap: 8px 14px; height: max(290px, calc(100svh - 66px)); }
+  .first .lab { display: contents; }
+  .first .stage { grid-area: 1 / 1 / 5 / 2; }
+  .first .modes { grid-area: 1 / 2; margin: 0; }
+  .modes button { flex: 1 1 auto; padding: 0 6px; }
+  .first .strip { grid-area: 2 / 2; align-self: start; }
+  .first .brief:not([hidden]) { grid-area: 3 / 2 / 5 / 3; min-height: 0; }
+  .first .lab[data-sheet='more'] .brief { grid-area: 3 / 2; }
+  .first .side { grid-area: 4 / 2; }
+  .first .lab[data-sheet='find'] .side { grid-row: 3 / 5; }
+  .first .lab[data-view='quiz'] .side { grid-row: 2 / 5; }
+  .first .lab:not([data-view='scans']) .views { display: flex; }
+  .brief p { -webkit-line-clamp: 4; }
+  .slide { flex-basis: 130px; padding: 0 12px; }
+  .tools .group { flex-wrap: nowrap; }
+  .tools .group > .pill { padding: 0 10px; }
+  .tools .seg button { padding: 0 5px; }
+  .tools .group:has(.cuts) { flex-wrap: wrap; }
 }

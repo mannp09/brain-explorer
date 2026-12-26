@@ -11,6 +11,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 export class Stage {
   constructor(canvas) {
     this.canvas = canvas;
+    this.room = canvas.parentElement; // the part of the canvas that shows
     Object.assign(this, makeStudio(canvas));
     this.orbit = new Orbit();
     this.ray = new THREE.Raycaster();
@@ -23,14 +24,13 @@ export class Stage {
     this.last = performance.now();
     this.orbit.onMove = () => this.touch();
     this.listen();
-    new ResizeObserver(() => this.resize()).observe(canvas.parentElement);
-    new ResizeObserver(() => this.resize()).observe(canvas);
+    new ResizeObserver(() => this.resize()).observe(this.room);
     this.resize();
     // Nothing is drawn while the stage is off the screen or the page is in the background.
     new IntersectionObserver(([{ isIntersecting }]) => {
       this.seen = isIntersecting;
       if (isIntersecting) this.touch();
-    }).observe(canvas.parentElement);
+    }).observe(this.room);
     document.addEventListener('visibilitychange', () => this.touch());
     canvas.addEventListener('webglcontextrestored', () => {
       light(this);
@@ -65,39 +65,51 @@ export class Stage {
   }
 
   resize() {
-    const { clientWidth: width, clientHeight: height } = this.canvas;
+    const { clientWidth: width, clientHeight: height } = this.room;
     if (!width || !height) return;
-    const ratio = Math.min(devicePixelRatio || 1, width > 900 ? 1.75 : 2);
-    this.renderer.setPixelRatio(ratio);
-    this.renderer.setSize(width, height, false);
+    // The canvas is as wide as the stage and as tall as the window, and the room shows its top left corner. Panels
+    // that open and close then only change where the picture is drawn. A new canvas size would cost a blank frame, or in some browsers the picture.
+    const wide = Math.max(width, this.room.parentElement.clientWidth);
+    const tall = Math.max(height, innerHeight);
+    const ratio = Math.min(devicePixelRatio || 1, wide > 900 ? 1.75 : 2);
+    const size = [wide, tall, ratio].join();
+    if (size !== this.size) {
+      this.size = size;
+      Object.assign(this.canvas.style, { width: `${wide}px`, height: `${tall}px` });
+      this.renderer.setPixelRatio(ratio);
+      this.renderer.setSize(wide, tall, false);
+    }
+    this.renderer.setViewport(0, tall - height, width, height);
     this.orbit.camera.aspect = width / height;
     this.orbit.camera.updateProjectionMatrix();
     this.footing();
+    // Drawn at once, so the old picture is never seen at the new size.
+    if (this.brain) this.tick(performance.now());
     this.touch();
   }
 
   /** Keeps the bottom of the stage clear for the row of view buttons. */
   footing(pixels = this.foot ?? 0) {
     this.foot = pixels;
-    this.orbit.goal.foot = Math.min(0.3, pixels / (this.canvas.clientHeight || 1));
+    this.orbit.goal.foot = Math.min(0.3, pixels / (this.room.clientHeight || 1));
   }
 
   tick(now) {
     const seconds = Math.min(0.05, Math.max(0.001, (now - this.last) / 1000));
     this.last = now;
-    if (!this.canvas.clientWidth) return;
+    if (!this.room.clientWidth) return;
     const moving = this.orbit.tick(seconds, this.still);
     const flowing = Boolean(this.paths?.flow(seconds, this.still));
     this.dirty = false;
     this.rig.quaternion.copy(this.orbit.camera.quaternion);
     this.renderer.render(this.scene, this.orbit.camera);
-    this.onFrame();
+    this.onFrame(moving);
     if (moving || flowing) this.wake();
   }
 
   /** Stage pixels for a point in world space, with how far it is from the camera. */
   project(point) {
-    const { clientWidth, clientHeight } = this.canvas;
+    const { clientWidth, clientHeight } = this.room;
     const at = spot.copy(point);
     const far = at.distanceTo(this.orbit.camera.position);
     at.project(this.orbit.camera);
@@ -106,7 +118,7 @@ export class Stage {
 
   hit(event) {
     if (!this.brain) return null;
-    const box = this.canvas.getBoundingClientRect();
+    const box = this.room.getBoundingClientRect();
     const spot2 = new THREE.Vector2(((event.clientX - box.left) / box.width) * 2 - 1, 1 - ((event.clientY - box.top) / box.height) * 2);
     this.ray.setFromCamera(spot2, this.orbit.camera);
     return this.brain.hit(this.ray, this.read);
@@ -149,7 +161,7 @@ export class Stage {
         this.orbit.zoom(gap / now);
         gap = now;
       } else if (moved > 5) {
-        const pace = 5.2 / Math.min(canvas.clientWidth, canvas.clientHeight);
+        const pace = 5.2 / Math.min(this.room.clientWidth, this.room.clientHeight);
         this.orbit.drag(dx * pace, dy * pace);
         this.onHover(null);
       }

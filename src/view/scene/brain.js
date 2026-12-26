@@ -16,6 +16,13 @@ const HIDDEN = new Set(['deep', 'fluid']);
 export const isDeep = (name) => HIDDEN.has(REGIONS[name].group) && name !== 'opticChiasm';
 const isCortex = (name) => !HIDDEN.has(REGIONS[name].group) && REGIONS[name].group !== 'hind';
 
+/** Which way to look at a part: around to its side, from below for the underside, from above for the top. */
+export function aim(name, { x, y, z }) {
+  const turn = Math.atan2(-(x || -20) * 1.4, y + 18);
+  const tilt = z < -12 && REGIONS[name].group !== 'hind' && !isDeep(name) ? -0.45 : z > 48 ? 0.6 : 0.16;
+  return { turn: turn * 0.85 + Math.sign(turn) * 0.12, tilt };
+}
+
 export class Brain {
   constructor(pieces) {
     this.group = new THREE.Group();
@@ -128,6 +135,36 @@ export class Brain {
     return null;
   }
 
+  /**
+   * A spot on a part that `eye` can really see, as near as possible to the middle of what faces it. Null when all of it
+   * is behind something solid. Rays go out from the middle and stop at the first one that gets through.
+   */
+  spot(part, eye, rays = 18) {
+    const { position, normal } = part.mesh.geometry.attributes;
+    const inside = eye.clone().applyMatrix4(this.group.matrixWorld.clone().invert()).sub(part.holder.position);
+    const faces = [];
+    const middle = new THREE.Vector3();
+    const at = new THREE.Vector3();
+    const out = new THREE.Vector3();
+    for (let i = 0; i < position.count; i += 3) {
+      at.fromBufferAttribute(position, i);
+      if (!this.keeps(part, at) || out.copy(inside).sub(at).normalize().dot(tilted.fromBufferAttribute(normal, i)) < 0.3) continue;
+      faces.push(at.clone());
+      middle.add(at);
+    }
+    middle.divideScalar(faces.length || 1);
+    const far = new Map(faces.map((face) => [face, face.distanceToSquared(middle)]));
+    faces.sort((a, b) => far.get(a) - far.get(b));
+    const ray = new THREE.Raycaster();
+    for (let i = 0; i < Math.min(rays, faces.length); i++) {
+      const face = faces[Math.floor((i / rays) ** 1.4 * faces.length)];
+      ray.set(eye, out.copy(face).add(part.holder.position).applyMatrix4(this.group.matrixWorld).sub(eye).normalize());
+      const found = this.hit(ray);
+      if (found?.part === part) return at.fromArray(found.point);
+    }
+    return null;
+  }
+
   /** Where a part's middle is on the stage, in world space. */
   place(part, target = new THREE.Vector3()) {
     return target.copy(part.middle).add(part.holder.position).applyMatrix4(this.group.matrixWorld);
@@ -156,5 +193,6 @@ export class Brain {
   }
 }
 
+const tilted = new THREE.Vector3();
 const tint = new THREE.Color();
 const shadow = new THREE.Color('#1c1a1c');

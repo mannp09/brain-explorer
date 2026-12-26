@@ -26,6 +26,15 @@ export const SOURCES = {
   convention: page('https://rads.web.unc.edu/wp-content/uploads/sites/12234/2018/04/Neuroradiology-Basics.pdf', 'Neuroradiology Basics', 'Department of Radiology, UNC School of Medicine'),
   viewing: page('https://sites.google.com/a/wisc.edu/neuroradiology/image-acquisition/the-basics', 'The Basics: Left and Right', 'Learning Neuroradiology, University of Wisconsin'),
 
+  ischemic: page('https://www.merckmanuals.com/professional/neurologic-disorders/stroke/ischemic-stroke', 'Ischemic Stroke', 'Merck Manual, Professional Edition'),
+  hemorrhage: page('https://www.merckmanuals.com/professional/neurologic-disorders/stroke/intracerebral-hemorrhage', 'Intracerebral Hemorrhage', 'Merck Manual, Professional Edition'),
+  headInjury: page('https://www.merckmanuals.com/professional/injuries-poisoning/traumatic-brain-injury-tbi/traumatic-brain-injury-tbi', 'Traumatic Brain Injury', 'Merck Manual, Professional Edition'),
+  cerebralLobes: page('https://www.merckmanuals.com/professional/neurologic-disorders/function-and-dysfunction-of-the-cerebral-lobes/overview-of-cerebral-function', 'Overview of Cerebral Function', 'Merck Manual, Professional Edition'),
+  mriTypes: page('https://www.merckmanuals.com/professional/special-subjects/principles-of-radiologic-imaging/magnetic-resonance-imaging-mri', 'Magnetic Resonance Imaging', 'Merck Manual, Professional Edition'),
+  gerstmann: page('https://eyewiki.org/Gerstmann_Syndrome', 'Gerstmann Syndrome', 'EyeWiki, American Academy of Ophthalmology'),
+  lateralMedulla: page('https://www.ninds.nih.gov/health-information/disorders/lateral-medullary-syndrome', 'Lateral Medullary Syndrome', 'NINDS, National Institutes of Health'),
+  lockedIn: page('https://www.ninds.nih.gov/health-information/disorders/locked-syndrome', 'Locked-In Syndrome', 'NINDS, National Institutes of Health'),
+
   // StatPearls
   cortex: stat(30725932, 'NBK537247', 'Neuroanatomy, Cerebral Cortex'),
   frontal: stat(32119370, 'NBK554483', 'Neuroanatomy, Frontal Cortex'),
@@ -51,6 +60,8 @@ export const SOURCES = {
   hypothalamus: stat(30252249, 'NBK525993', 'Neuroanatomy, Hypothalamus'),
   cerebellum: stat(30844194, 'NBK538167', 'Neuroanatomy, Cerebellum'),
   brainstem: stat(31335017, 'NBK544297', 'Neuroanatomy, Brainstem'),
+  capsule: stat(31194338, 'NBK542181', 'Neuroanatomy, Internal Capsule'),
+  hemiballismus: stat(32644553, 'NBK559127', 'Hemiballismus'),
   brainstemStroke: stat(32809731, 'NBK560896', 'Brainstem Stroke'),
   medulla: stat(31869070, 'NBK551589', 'Neuroanatomy, Medulla Oblongata'),
   corticospinal: stat(30571044, 'NBK535423', 'Neuroanatomy, Corticospinal Cord Tract'),
@@ -113,6 +124,13 @@ export const SOURCES = {
   strokeWindow: paper(35612726, 'Usefulness of maximum intensity projection images of non-enhanced CT for detection of hyperdense middle cerebral artery sign in acute thromboembolic ischemic stroke', 'Jpn J Radiol, 2022 (its window settings)'),
   narrowWindow: paper(10540655, 'Acute stroke: improved nonenhanced CT detection, benefits of soft-copy interpretation by using variable window width and center level settings', 'Radiology, 1999'),
   blood: paper(34615533, 'Chronic intracranial subdural hematoma after spinal anesthesia for a cesarean section: a case report', 'J Med Case Rep, 2021 (its account of blood on CT)'),
+
+  gaze: paper(8023372, 'Contralateral conjugate eye deviation in acute supratentorial lesions', 'Stroke, 1994 (its account of the usual direction)'),
+  deepArteries: paper(32435049, 'Cerebral deep vascular architectures and subcortical infarcts', 'Rinsho Shinkeigaku, 2020'),
+  meyer: paper(15917289, 'The field defects of anterior temporal lobectomy: a quantitative reassessment of Meyer\u2019s loop', 'Brain, 2005'),
+  strokePain: paper(32671495, 'Diagnosis, Treatment, and Management of Dejerine-Roussy Syndrome: a Comprehensive Review', 'Curr Pain Headache Rep, 2020'),
+  trunkSway: paper(8091078, 'Compartmentalized cerebellar functions upon the stabilization of body posture', 'Rev Neurol (Paris), 1993'),
+  flair: paper(9402679, 'Fluid-attenuated inversion recovery (FLAIR): clinical prospectus of current and future applications', 'Top Magn Reson Imaging, 1996'),
 
   // The scans and the map themselves
   map: { ...paper(32669554, 'CerebrA, registration and manual label correction of Mindboggle-101 atlas for MNI-ICBM152 template', 'Sci Data, 2020'), kind: 'Data' },

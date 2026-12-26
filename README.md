@@ -37,7 +37,7 @@ npm test
 - Functions are networks. The page shows the best known stops, one by one.
 - The map marks ridges, not functions, so Broca area and the others fill only part of what lights up.
 - Most regions get one main artery. Real territories overlap.
-- The CT is one real person, shared for free use, with the face removed. Region colors on it are borrowed from the MRI map. Measured on the shipped files, the outer edge of the brain is typically 1 mm off (95% within 5 mm) and the lateral ventricles 1 to 2 mm, more at their tips.
+- The CT is one real person, shared for free use, with the face removed. Region colors on it are borrowed from the MRI map. Measured on the shipped files, the outer edge of the brain is typically 1 mm off (95% within 5 mm) and the lateral ventricles 1 to 2 mm, more at their tips. It is a different head from the MRI, so near the skull base some colors sit on the wrong spot. Anything denser than 150 HU is left without color. Do not trust single ridges.
 - Left and right on the CT were checked against the original file. Its header is in patient coordinates (left, posterior, superior), its axes form a right handed frame, and no step mirrors it. Fitted back onto the original, the shipped slices match far better as filed (r = 0.93) than mirrored (r = 0.81).
 
 For learning, not medical advice.

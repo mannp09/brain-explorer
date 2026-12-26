@@ -13,6 +13,18 @@ const solid = { look: 'solid' };
 const veil = { look: 'glass' };
 const none = { look: 'hidden' };
 
+// On the inner face, on the underside or in a fold: from outside, a whole brain shows little or nothing of these.
+const TUCKED = new Set([
+  'rostralAnteriorCingulate', 'caudalAnteriorCingulate', 'posteriorCingulate', 'isthmusCingulate', 'insula', 'medialOrbitofrontal', 'paracentral', 'precuneus', 'cuneus',
+  'pericalcarine', 'lingual', 'fusiform', 'parahippocampal', 'entorhinal', 'transverseTemporal', 'opticChiasm', 'brainstem', 'vermis',
+]);
+// Deep parts that still hide the picked one when the outside is glass.
+const COVERS = {
+  pallidum: ['putamen'], thalamus: ['putamen'], accumbens: ['caudate'], basalForebrain: ['putamen'], hippocampus: ['lateralVentricle'],
+  ventralDiencephalon: ['putamen', 'pallidum', 'thalamus'], thirdVentricle: ['putamen', 'pallidum', 'thalamus'],
+};
+export const isBuried = (name) => Boolean(name) && (isDeep(name) || TUCKED.has(name));
+
 /**
  * Is the outside glass right now? `glass` is what the button says: true, false, or null for automatic.
  * Automatic turns the outside to glass only while a picked part is buried and nothing else uncovers it.
@@ -58,7 +70,8 @@ function explore(state, part) {
   if (picked) return lit;
   if (seeThrough(state)) {
     if (part.name === 'whiteMatter') return none;
-    if (!isDeep(part.name)) return veil;
+    // A deep part that hides the picked one turns to glass with the rest.
+    if (!isDeep(part.name) || COVERS[state.part]?.includes(part.name)) return veil;
     return { look: 'solid', dim: state.part ? 0.55 : 0 };
   }
   const open = peel || explode || cut || state.half !== 'both';

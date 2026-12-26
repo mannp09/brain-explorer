@@ -35,7 +35,7 @@ export const REGIONS = {
     name: 'Middle Frontal Gyrus, Back', group: 'frontal',
     where: said('Just in front of the motor strip.', 'data'),
     does: said('Around here sit premotor cortex, which picks the plan for a movement, and the frontal eye field, a hub for moving the eyes. Its exact spot varies from person to person.', 'motor', 'eyeField'),
-    damage: said('Weakness and clumsy movement on the opposite side.', 'frontalSyndrome'),
+    damage: said('Weakness and clumsy movement on the opposite side. A stroke here can make both eyes drift toward the damaged side.', 'frontalSyndrome', 'gaze', 'eyeField'),
     artery: 'mca', supply: said('The middle cerebral artery feeds the outer frontal lobe.', 'mca'),
   },
   parsOpercularis: {
@@ -82,7 +82,7 @@ export const REGIONS = {
   },
   paracentral: {
     name: 'Paracentral Lobule', nick: 'Leg Area', group: 'frontal',
-    where: said('The inner face of the hemisphere, where the motor and touch strips fold over the top.', 'data', 'motor'),
+    where: said('The inner face of the hemisphere, where the motor and touch strips fold over the top. The back part belongs to the parietal lobe; this map colors it all frontal.', 'data', 'motor', 'touch'),
     does: said('Its front half moves the opposite leg. Its back half feels it.', 'motor', 'touch'),
     damage: said('Weakness of the opposite leg, more than the arm.', 'acaSigns'),
     artery: 'aca', supply: said('The paracentral branch of the anterior cerebral artery.', 'acaStroke'),
@@ -100,21 +100,21 @@ export const REGIONS = {
     name: 'Superior Parietal Lobule', group: 'parietal',
     where: said('The top of the parietal lobe, behind the touch strip.', 'data'),
     does: said('Part of the visual \u201cwhere\u201d stream, which follows location and movement. In a study of older adults it was also active in working memory.', 'vision', 'superiorParietal'),
-    damage: null,
+    damage: said('Damage on the right can make a person ignore the left side.', 'cerebralLobes'),
     artery: 'mca', supply: said('A border zone: the middle cerebral artery feeds the outer parietal lobe and the anterior sends a superior parietal branch.', 'mca', 'acaStroke'), shared: 'aca',
   },
   inferiorParietal: {
     name: 'Angular Gyrus Area', nick: 'Inferior Parietal Lobule, Back', group: 'parietal',
     where: said('Behind and below, where the parietal, temporal and occipital lobes meet.', 'data'),
     does: said('May help pull meaning together. Pulsing it with magnets disturbs work with words, numbers, attention and memory.', 'angular'),
-    damage: said('Judging by the magnet studies, words, numbers, attention and memory can all suffer.', 'angular'),
+    damage: said('On the language side: trouble writing, calculating, naming fingers and telling left from right (Gerstmann syndrome). Judging by the magnet studies, attention and memory can suffer too.', 'cerebralLobes', 'gerstmann', 'angular'),
     artery: 'mca', supply: said('The angular branch of the middle cerebral artery.', 'mcaStroke'),
   },
   supramarginal: {
     name: 'Supramarginal Gyrus', group: 'parietal',
     where: said('The front of the inferior parietal lobe, curling over the end of the lateral fissure.', 'data'),
     does: said('Handles the sounds of words. Both sides take part.', 'supramarginal'),
-    damage: said('Difficulty with word sounds, reported mostly after damage on the left.', 'supramarginal'),
+    damage: said('Difficulty with word sounds, reported mostly after damage on the left. Damage on the right can make a person ignore the left side.', 'supramarginal', 'cerebralLobes'),
     artery: 'mca', supply: said('Parietal branches of the middle cerebral artery.', 'mcaStroke'),
   },
   precuneus: {
@@ -130,7 +130,7 @@ export const REGIONS = {
     name: 'Superior Temporal Gyrus', nick: 'Wernicke Area At The Back, Usually On The Left', group: 'temporal',
     where: said('The top ridge of the temporal lobe, under the lateral fissure.', 'data', 'temporal'),
     does: said('Hearing. The back part on the dominant side, usually the left, is Wernicke area, the classic hub for understanding language.', 'wernicke', 'wernickeDebate', 'cns'),
-    damage: said('Wernicke aphasia, on the language side: trouble understanding, with speech that flows but makes little sense.', 'wernickeAphasia', 'wernickeDebate'),
+    damage: said('Wernicke aphasia, on the language side: trouble understanding, with speech that flows but makes little sense. Deep damage on either side can also take the upper quarter of the view on the opposite side.', 'wernickeAphasia', 'wernickeDebate', 'vision', 'meyer'),
     artery: 'mca', supply: said('Temporal branches of the middle cerebral artery.', 'mcaStroke'),
   },
   transverseTemporal: {
@@ -166,7 +166,7 @@ export const REGIONS = {
     where: said('The inner underside of the temporal lobe, wrapped around the hippocampus.', 'hippocampus'),
     does: said('Responds strongly to scenes and places, and seems to tie things to their context.', 'scenes', 'parahippocampal'),
     damage: said('Part of a system that new memories of facts and events depend on.', 'memory'),
-    artery: 'pca', supply: said('Posterior choroidal branches of the posterior cerebral artery. The anterior choroidal artery helps at the front.', 'pcaStroke', 'innerTemporal'),
+    artery: 'pca', supply: said('Parahippocampal branches, mostly of the posterior cerebral artery. The anterior choroidal and middle cerebral arteries help at the front.', 'innerTemporal'),
   },
   entorhinal: {
     name: 'Entorhinal Cortex', group: 'temporal',
@@ -248,7 +248,7 @@ export const REGIONS = {
     name: 'Thalamus', group: 'deep',
     where: said('Two egg shaped masses beside the third ventricle.', 'cns'),
     does: said('The relay. Every sense except smell stops here on the way to the cortex. It also helps keep you alert.', 'cns', 'thalamus'),
-    damage: said('Often from a small stroke. Feeling, movement, memory or alertness can suffer.', 'pcaStroke', 'thalamus'),
+    damage: said('Often from a small stroke. Feeling, movement, memory or alertness can suffer. It can numb the whole opposite side, sometimes with lasting pain later.', 'pcaStroke', 'thalamus', 'ischemic', 'strokePain'),
     artery: 'pca', supply: said('Mostly branches of the posterior cerebral and posterior communicating arteries.', 'pcaStroke'),
   },
   hippocampus: {
@@ -256,7 +256,7 @@ export const REGIONS = {
     where: said('A curved ridge about 5 cm long in the inner temporal lobe, starting just behind the amygdala.', 'hippocampus'),
     does: said('Turns what happened into lasting memory of facts and events. In London taxi drivers the back part was larger.', 'memory', 'taxi'),
     damage: said('With damage on both sides, new facts and events no longer stick.', 'hippocampus', 'memory'),
-    artery: 'pca', supply: said('Posterior choroidal branches of the posterior cerebral artery. In nearly half of the hemispheres studied, the anterior choroidal artery helps at the front.', 'pcaStroke', 'hippocampusSupply'),
+    artery: 'pca', supply: said('Hippocampal branches of the posterior cerebral artery. In nearly half of the hemispheres studied, the anterior choroidal artery helps at the front.', 'innerTemporal', 'hippocampusSupply'),
   },
   amygdala: {
     name: 'Amygdala', group: 'deep',
@@ -270,13 +270,13 @@ export const REGIONS = {
     where: said('A C shaped structure along the lateral ventricle, with a large head and a thin tail.', 'caudate', 'cns'),
     does: said('Helps plan movement, and takes part in learning, memory and motivation.', 'caudate'),
     damage: said('It is one of the areas affected in Huntington disease.', 'caudate'),
-    artery: 'aca', supply: said('Shared. The anterior cerebral artery feeds most of the head, the middle feeds the upper head and body, and the anterior choroidal feeds the tail.', 'caudate'), shared: 'mca',
+    artery: 'mca', supply: said('Shared. Lenticulostriate branches of the middle cerebral artery feed much of it, the anterior feeds the lower inner head, and the anterior choroidal feeds the tail.', 'deepArteries', 'caudate'), shared: 'aca',
   },
   putamen: {
     name: 'Putamen', group: 'deep',
     where: said('The outer shell of the lentiform nucleus, under the insula.', 'putamen', 'pallidum'),
     does: said('Learning and controlling movement, including the movements of speech.', 'putamen'),
-    damage: said('In Parkinson disease it loses its supply of dopamine from the midbrain.', 'nigra'),
+    damage: said('In Parkinson disease it loses its supply of dopamine from the midbrain. It is the most common site of bleeding from high blood pressure.', 'nigra', 'hemorrhage'),
     artery: 'mca', supply: said('Lenticulostriate branches of the middle cerebral artery.', 'mca', 'mcaStroke'),
   },
   pallidum: {
@@ -304,7 +304,7 @@ export const REGIONS = {
     name: 'Ventral Diencephalon', nick: 'Hypothalamus And Neighbors', group: 'deep',
     where: said('Under the thalamus. The map lumps several small parts here: hypothalamus, subthalamic nucleus, red nucleus, substantia nigra and the visual and hearing relays.', 'ventralDc'),
     does: said('The hypothalamus runs hormones and automatic body functions. The substantia nigra sends dopamine to the movement system.', 'hypothalamus', 'cns', 'nigra'),
-    damage: said('Losing dopamine neurons in the substantia nigra leads to the movement problems of Parkinson disease.', 'nigra'),
+    damage: said('Losing dopamine neurons in the substantia nigra leads to the movement problems of Parkinson disease. A subthalamic stroke causes wild flinging of the opposite limbs (hemiballismus).', 'nigra', 'hemiballismus'),
     artery: null, supply: said('Small branches from the circle of Willis feed the hypothalamus.', 'hypothalamus'),
   },
   opticChiasm: {
@@ -318,7 +318,7 @@ export const REGIONS = {
     name: 'White Matter', group: 'deep',
     where: said('Everything between the cortex and the deep gray masses.', 'cns', 'data'),
     does: said('The wiring: nerve fibers in fatty sheaths. The corpus callosum joins the two halves.', 'lateralTract', 'cns'),
-    damage: said('With the corpus callosum cut, people struggle to put into words what the right half has sensed.', 'cns'),
+    damage: said('With the corpus callosum cut, people struggle to put into words what the right half has sensed. A small stroke in the internal capsule can weaken the opposite face, arm and leg, with no language or vision loss.', 'cns', 'ischemic', 'capsule'),
     artery: null, supply: null,
   },
 
@@ -327,21 +327,21 @@ export const REGIONS = {
     name: 'Brainstem', group: 'hind',
     where: said('Midbrain, pons and medulla, top to bottom, joining the brain to the spinal cord.', 'brainstem'),
     does: said('Breathing, heart rate, blood pressure, sleep and staying conscious. Ten of the twelve pairs of cranial nerves start here.', 'brainstem'),
-    damage: said('Even a small stroke can be grave. A typical sign is one side of the face and the opposite side of the body.', 'brainstemStroke'),
+    damage: said('Even a small stroke can be grave. A typical sign is one side of the face and the opposite side of the body. Lateral medulla: pain and temperature are lost on the same side of the face and the opposite side of the body, with trouble swallowing and a drooping eyelid. A blocked basilar artery can leave a person awake but able to move only the eyes.', 'brainstemStroke', 'lateralMedulla', 'ischemic', 'lockedIn'),
     artery: 'vb', supply: said('Branches of the vertebral and basilar arteries, with the posterior cerebral at the top.', 'brainstemStroke'),
   },
   cerebellum: {
     name: 'Cerebellum', group: 'hind',
     where: said('Under the occipital lobes, behind the brainstem.', 'occipital', 'cns'),
     does: said('Times and smooths movement, and learns it. It cannot start one. Each half looks after its own side of the body.', 'cerebellum', 'balance'),
-    damage: said('Clumsy reaching, a tremor that grows near the target, and a wide unsteady stance.', 'balance'),
+    damage: said('Clumsy reaching, a tremor that grows near the target, and a wide unsteady stance. Signs are on the same side as the damage.', 'balance'),
     artery: 'vb', supply: said('Three pairs: superior, anterior inferior and posterior inferior cerebellar arteries.', 'cerebellarArteries'),
   },
   vermis: {
     name: 'Cerebellar Vermis', group: 'hind',
     where: said('The strip down the middle of the cerebellum. The name means worm.', 'balance'),
     does: said('Adjusts posture and the trunk, using balance, body and eye signals.', 'balance'),
-    damage: said('Poor balance and posture.', 'balance'),
+    damage: said('Poor balance and posture. The trunk sways, even when sitting.', 'balance', 'trunkSway'),
     artery: 'vb', supply: said('The cerebellar arteries, from the vertebral and basilar system.', 'cerebellarArteries'),
   },
 
@@ -367,4 +367,16 @@ export const REGIONS = {
     damage: said('A blockage in the system backs fluid up behind it.', 'hydrocephalus'),
     artery: null, supply: null,
   },
+};
+
+/** Words people type for a part that its own name does not hold. */
+export const ALSO = {
+  superiorFrontal: 'supplementary motor area sma', rostralMiddleFrontal: 'dorsolateral prefrontal cortex dlpfc', caudalMiddleFrontal: 'frontal eye field fef premotor',
+  parsOpercularis: 'broca inferior frontal gyrus', parsTriangularis: 'broca inferior frontal gyrus', parsOrbitalis: 'inferior frontal gyrus',
+  precentral: 'primary motor cortex m1', postcentral: 'primary somatosensory touch cortex s1', paracentral: 'leg motor cortex',
+  inferiorParietal: 'inferior parietal lobule', supramarginal: 'inferior parietal lobule', superiorTemporal: 'wernicke', transverseTemporal: 'heschl primary auditory hearing cortex a1',
+  fusiform: 'face area', entorhinal: 'memory', pericalcarine: 'primary visual cortex v1 striate calcarine', hippocampus: 'memory', amygdala: 'fear',
+  insula: 'insular cortex', caudate: 'basal ganglia striatum', putamen: 'basal ganglia striatum lentiform', pallidum: 'pallidum basal ganglia lentiform', accumbens: 'basal ganglia reward',
+  ventralDiencephalon: 'subthalamic nucleus red nucleus substantia nigra hypothalamus geniculate', whiteMatter: 'internal capsule corpus callosum', brainstem: 'midbrain pons medulla', cerebellum: 'cerebellar hemisphere',
+  lateralVentricle: 'csf', thirdVentricle: 'csf', fourthVentricle: 'csf',
 };
