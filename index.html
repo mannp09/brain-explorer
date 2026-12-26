@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Brain Explorer</title>
+  <meta name="description" content="Take a brain apart in 3D, scroll real MRI and CT slices, and see which areas light up when you move, speak, read or remember.">
+  <meta name="theme-color" content="#000000">
+  <meta property="og:title" content="Brain Explorer">
+  <meta property="og:description" content="A brain you can take apart, scan and light up.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://mannp09.github.io/brain-explorer/">
+  <meta property="og:image" content="https://mannp09.github.io/brain-explorer/preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/page.css">
+  <link rel="stylesheet" href="styles/lab.css">
+</head>
+<body>
+  <a class="skip" href="#lab">Skip to the brain</a>
+
+  <header class="nav">
+    <div class="nav-inner">
+      <a class="wordmark" href="#top">Brain Explorer</a>
+      <nav aria-label="Sections">
+        <a href="#compare">CT Or MRI</a>
+        <a href="#sources">Sources</a>
+        <a href="https://github.com/mannp09/brain-explorer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section id="lab" aria-labelledby="title">
+      <div class="hero">
+        <h1 id="title">Brain Explorer</h1>
+        <p class="lede">A brain you can take apart, scan and light up.</p>
+      </div>
+
+      <div class="content">
+        <div class="seg modes" id="modes" role="group" aria-label="View"></div>
+
+        <p class="notice" id="notice" hidden>This browser cannot draw in 3D. Everything else works.</p>
+        <div class="lab">
+          <div class="work">
+            <div class="stage" id="stage">
+              <div class="room" id="room">
+                <canvas id="canvas" tabindex="0" role="application" aria-label="The brain in 3D. Arrow keys turn it, plus and minus zoom. Every part is also in the list."></canvas>
+                <div class="tags" id="tags" aria-hidden="true"></div>
+                <div class="tip" id="tip" aria-hidden="true" hidden></div>
+                <div class="seg views" id="views" role="group" aria-label="Look from"></div>
+              </div>
+              <div class="panes" id="panes" hidden></div>
+              <div class="wait" id="wait" role="status"><i></i><span>Loading The Brain</span><button type="button" class="pill" id="again" hidden>Try Again</button></div>
+            </div>
+            <p class="brief" id="brief" hidden><i class="dot"></i><b id="brief-name"></b><button type="button" class="pill" id="more">Details</button></p>
+            <div class="strip" id="strip"></div>
+          </div>
+          <aside class="card side" id="card" aria-label="Details"></aside>
+        </div>
+        <p class="note foot">For learning, not medical advice. If you think someone is having a stroke, call 911.</p>
+      </div>
+    </section>
+
+    <section class="tile" id="compare" aria-labelledby="compare-title">
+      <div class="head">
+        <h2 id="compare-title">CT Or MRI</h2>
+        <p class="lede">Two ways to look inside. One measures density, the other listens to water.</p>
+      </div>
+      <div class="content four" id="compare-cards"></div>
+    </section>
+
+    <section class="page" id="simple" aria-labelledby="simple-title">
+      <div class="head">
+        <h2 id="simple-title">Real Scans, Simplified Story</h2>
+        <p class="lede">The shapes are measured. The function map is a teaching version.</p>
+      </div>
+      <div class="content three" id="simple-cards"></div>
+    </section>
+
+    <section class="tile" id="sources" aria-labelledby="sources-title">
+      <div class="head">
+        <h2 id="sources-title">Sources</h2>
+        <p class="lede">Every number after a sentence points here.</p>
+      </div>
+      <div class="content sources" id="source-list"></div>
+      <div class="content"><p class="note credit">Region map: CerebrA. MRI: ICBM 152 average, copyright 1993 to 2004 Louis Collins, McConnell Brain Imaging Centre, Montreal Neurological Institute, McGill University. CT: 3D Slicer sample data, with the face removed here.</p>
+        <details class="notices">
+          <summary>Full Notices</summary>
+          <p>ICBM 152 Nonlinear Symmetric 2009c average, trimmed to the brain and skull and turned into 8-bit pictures here. Copyright (C) 1993–2004 Louis Collins, McConnell Brain Imaging Centre, Montreal Neurological Institute, McGill University. Permission to use, copy, modify, and distribute this software and its documentation for any purpose and without fee is hereby granted, provided that the above copyright notice appear in all copies. The authors and McGill University make no representations about the suitability of this software for any purpose. It is provided "as is" without express or implied warranty. The authors are not responsible for any data loss, equipment damage, property loss, or injury to subjects or patients resulting from the use or misuse of this software package.</p>
+          <p>CerebrA is CC0 1.0. The CT was donated to the 3D Slicer project to be used without any restrictions. Manrope is under the SIL Open Font License, three.js and this page are under the MIT License. The whole list ships with the page: <a href="DATA-LICENSES.md">DATA-LICENSES.md</a>, <a href="LICENSE">LICENSE</a>, <a href="fonts/OFL.txt">OFL.txt</a>, <a href="vendor/three/LICENSE">three.js LICENSE</a>.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="content">
+      <p>Made by <a href="https://mannp.com">Mann Patel</a></p>
+      <p><a href="https://github.com/mannp09/brain-explorer">Source on GitHub</a></p>
+    </div>
+  </footer>
+  <noscript><p class="noscript">This page needs JavaScript to draw the brain.</p></noscript>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
