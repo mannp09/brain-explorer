@@ -5,6 +5,7 @@ import { Orbit } from './camera.js';
 import { light, makeStudio } from './studio.js';
 import { Paths } from './paths.js';
 import { Sheets } from './sheets.js';
+import { Blade } from './blade.js';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -17,7 +18,8 @@ export class Stage {
     this.ray = new THREE.Raycaster();
     this.pointers = new Map();
     this.read = null;
-    this.onTap = this.onHover = this.onFrame = () => {};
+    this.onTap = this.onHover = this.onFrame = this.onTurn = () => {};
+    this.onPlane = null; // set while a standard view is open: hits are then points on its plane
     this.dirty = true;
     this.frame = 0;
     this.seen = true;
@@ -47,6 +49,7 @@ export class Stage {
     this.scene.add(brain.group);
     this.sheets = new Sheets(brain.group);
     this.paths = new Paths(brain.group);
+    this.blade = new Blade(brain.group);
     this.touch();
   }
 
@@ -101,6 +104,7 @@ export class Stage {
     const moving = this.orbit.tick(seconds, this.still);
     const flowing = Boolean(this.paths?.flow(seconds, this.still));
     this.dirty = false;
+    this.onTurn();
     this.rig.quaternion.copy(this.orbit.camera.quaternion);
     this.renderer.render(this.scene, this.orbit.camera);
     this.onFrame(moving);
@@ -121,7 +125,7 @@ export class Stage {
     const box = this.room.getBoundingClientRect();
     const spot2 = new THREE.Vector2(((event.clientX - box.left) / box.width) * 2 - 1, 1 - ((event.clientY - box.top) / box.height) * 2);
     this.ray.setFromCamera(spot2, this.orbit.camera);
-    return this.brain.hit(this.ray, this.read);
+    return this.onPlane ? this.onPlane(this.ray.ray) : this.brain.hit(this.ray, this.read);
   }
 
   listen() {

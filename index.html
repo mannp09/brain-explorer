@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="styles/tokens.css">
   <link rel="stylesheet" href="styles/page.css">
   <link rel="stylesheet" href="styles/lab.css">
+  <link rel="stylesheet" href="styles/views.css">
 </head>
 <body>
   <a class="skip" href="#lab">Skip to the brain</a>
@@ -44,6 +45,11 @@
         <div class="seg modes" id="modes" role="group" aria-label="View"></div>
 
         <p class="notice" id="notice" hidden>This browser cannot draw in 3D. Everything else works.</p>
+        <div class="picker" id="picker" role="group" aria-label="Standard views" hidden></div>
+        <div class="shot-line" id="shot-line" hidden>
+          <p class="shot-title"><b id="shot-name"></b><span id="shot-fact"></span></p>
+          <div id="shot-level"></div>
+        </div>
         <div class="lab">
           <div class="work">
             <div class="stage" id="stage">
@@ -51,11 +57,16 @@
                 <canvas id="canvas" tabindex="0" role="application" aria-label="The brain in 3D. Arrow keys turn it, plus and minus zoom. Every part is also in the list."></canvas>
                 <div class="tags" id="tags" aria-hidden="true"></div>
                 <div class="tip" id="tip" aria-hidden="true" hidden></div>
+                <b class="end left" id="end-left" aria-hidden="true" hidden></b>
+                <b class="end right" id="end-right" aria-hidden="true" hidden></b>
+                <p class="key" id="key" aria-hidden="true" hidden><span></span><span></span></p>
                 <div class="seg views" id="views" role="group" aria-label="Look from"></div>
               </div>
               <div class="panes" id="panes" hidden></div>
+              <div class="film" id="film" hidden></div>
               <div class="wait" id="wait" role="status"><i></i><span>Loading The Brain</span><button type="button" class="pill" id="again" hidden>Try Again</button></div>
             </div>
+            <p class="says" id="says" role="status" hidden></p>
             <div class="strip" id="strip"></div>
             <div class="brief" id="brief" hidden>
               <div aria-live="polite">
@@ -68,6 +79,7 @@
           </div>
           <aside class="card side" id="card" aria-label="Details"></aside>
         </div>
+        <section class="notes" id="notes" aria-label="About this view" hidden></section>
       </div>
       <p class="content note foot">For learning, not medical advice. If you think someone is having a stroke, call 911.</p>
     </section>

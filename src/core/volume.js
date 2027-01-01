@@ -62,6 +62,23 @@ export class Grid {
     return out;
   }
 
+  /** The mean of the slices around a point, `thick` millimeters of them, the way a scanner makes a thicker and calmer slice. */
+  slab(volume, plane, point, thick, out) {
+    const axis = { sagittal: 0, coronal: 1, axial: 2 }[plane];
+    const [columns, rows] = this.shape(plane);
+    const sum = new Uint32Array(columns * rows);
+    const one = new Uint8Array(columns * rows);
+    const reach = (thick - 1) / 2;
+    for (let step = -reach; step <= reach; step++) {
+      const spot = [...point];
+      spot[axis] += step;
+      this.slice(volume, plane, spot, one).forEach((value, i) => (sum[i] += value));
+    }
+    out ||= new Uint8Array(columns * rows);
+    for (let i = 0; i < sum.length; i++) out[i] = Math.round(sum[i] / thick);
+    return out;
+  }
+
   /** Puts the sheet of tiles from an image file back into one stack. `pixels` is RGBA. */
   unsheet(pixels, width) {
     const [w, h, n] = this.size;

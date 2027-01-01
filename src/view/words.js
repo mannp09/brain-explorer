@@ -19,7 +19,7 @@ export function cite(from) {
 export const say = (statement, tag = 'p') => make(tag, {}, statement.text, cite(statement.from));
 
 export function listSources(holder) {
-  const heads = { Reference: 'Textbooks And Health Agencies', Paper: 'Research Papers', Data: 'The Scans And The Map' };
+  const heads = { Reference: 'Textbooks And Health Agencies', Guideline: 'Clinical Guidelines', Paper: 'Research Papers', Data: 'The Scans And The Map' };
   for (const kind of KINDS) {
     const list = make('ol', { start: Math.min(...[...numbers].filter(([id]) => SOURCES[id].kind === kind).map(([, n]) => n)) });
     for (const [id, number] of numbers) {

@@ -3,6 +3,7 @@
 import { TASKS } from '../content/functions.js';
 import { ARTERIES } from '../content/arteries.js';
 import { REGIONS } from '../content/regions.js';
+import { SHOTS } from '../content/views.js';
 import { COMPARE, SIMPLE } from '../content/scans.js';
 import { PARTS, isMidline } from '../core/atlas.js';
 import { locate } from '../core/find.js';
@@ -15,14 +16,16 @@ import { $, make } from './dom.js';
 import { dress, isBuried, seeThrough } from './dressing.js';
 import { loadBrain, loadCt, loadGrid, loadLabels, loadMri } from './load.js';
 import { BONE, Painter } from './paint.js';
+import { fillLine, fillNotes, fillPicker, markFinds, markPicker, shotKeys } from './notes.js';
 import { Panes, describe } from './panes.js';
+import { ANGLE, MATCH, Shots, colored, openOf, scanOf, shotOf } from './shots.js';
 import { VIEWS } from './scene/camera.js';
 import { Brain, aim, keyOf } from './scene/brain.js';
 import { Stage } from './scene/stage.js';
 import { Tags } from './tags.js';
 import { listSources, say } from './words.js';
 
-const TITLES = { explore: 'Explore', functions: 'Functions', blood: 'Blood', scans: 'Scans', quiz: 'Quiz' };
+const TITLES = { explore: 'Explore', functions: 'Functions', blood: 'Blood', scans: 'Scans', views: 'Views', quiz: 'Quiz' };
 const LOOKS = [['left', 'Left'], ['front', 'Front'], ['right', 'Right'], ['back', 'Back'], ['top', 'Top'], ['under', 'Under']];
 const CUTS = { sagittal: { name: 'Side', axis: 0, look: { turn: -1.15, tilt: 0.16 }, start: 4 }, coronal: { name: 'Front', axis: 1, look: { turn: 0.5, tilt: 0.2 }, start: -14 }, axial: { name: 'Top', axis: 2, look: { turn: 0.55, tilt: 0.85 }, start: 12 } };
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -32,6 +35,8 @@ const small = matchMedia('(max-width: 1000px)');
 const state = {
   view: 'explore', part: null, side: null, half: 'both', peel: 0, explode: 0, cut: null, glass: null, buried: false, tags: false,
   point: [4, -14, 12], task: 'hand', step: 0, playing: false, artery: null,
+  // The standard views. `film` and `tone` are null until a person picks another scan or window than the usual one.
+  shot: 'ganglia', level: 'student', open: 'open', film: null, tone: null, labels: true, washed: false, found: null, marks: new Set(),
   scan: 'mri', window: 'brain', colors: false, pane: 'axial', spot: null, value: undefined, quiz: null, flat: false,
   // The panel on a small screen: 'peek' is a name and a line, 'more' the whole card, 'find' the list, 'tools' the other controls.
   sheet: 'peek',
@@ -44,6 +49,7 @@ let stage;
 let brain;
 let painter;
 let panes;
+let shots;
 let grid;
 let tags;
 const middles = {};
@@ -73,7 +79,7 @@ export async function start() {
   if (stage) await readyBrain();
 }
 
-const books = { regions: REGIONS, tasks: TASKS, arteries: ARTERIES };
+const books = { regions: REGIONS, tasks: TASKS, arteries: ARTERIES, shots: SHOTS };
 
 async function readyBrain() {
   got.brain = 'wait';
@@ -83,11 +89,19 @@ async function readyBrain() {
     brain = new Brain(pieces);
     for (const { name, middle } of pieces) middles[name] ??= middle;
     stage.put(brain);
+    if (state.view === 'views') {
+      stage.orbit.look(ANGLE[shotOf(state).plane], true);
+      Object.assign(stage.orbit.now, stage.orbit.goal); // posed from the first frame
+    }
     stage.onTap = tap;
     stage.onHover = hover;
     stage.read = readFace;
     tags = new Tags($('tags'), stage, brain, middles);
-    stage.onFrame = (moving) => tags.place(moving);
+    stage.onFrame = (moving) => {
+      tags.place(moving);
+      if (state.view === 'views' && shots?.shot && stage.blade.group.visible) shots.ends();
+    };
+    shots = null; // built again with the brain in it
     $('stage').classList.add('ready');
     got.brain = 'ready';
   } catch (error) {
@@ -109,14 +123,14 @@ function readFace(point) {
 /** Says what is still on its way or did not come, over the views that need it and no others. */
 function status() {
   const { view, cut, quiz } = state;
-  const slices = view === 'scans' || (view === 'quiz' && quiz?.question && quiz.question.kind !== 'find');
+  const slices = view === 'scans' || view === 'views' || (view === 'quiz' && quiz?.question && quiz.question.kind !== 'find');
   const kind = slices || (view === 'explore' && cut && got.brain === 'ready') ? 'scan' : 'brain';
   const now = kind === 'brain' && state.flat ? 'ready' : got[kind];
   const box = $('wait');
   box.hidden = now === 'ready';
   box.className = `wait${now === 'failed' ? ' broken' : ''}${kind === 'scan' && !slices ? ' small' : ''}`;
   if (now === 'ready') return;
-  const name = kind === 'brain' ? 'Brain' : state.scan === 'ct' && view === 'scans' ? 'CT' : 'MRI';
+  const name = kind === 'brain' ? 'Brain' : (view === 'scans' ? state.scan : view === 'views' ? scanOf(state) : 'mri') === 'ct' ? 'CT' : 'MRI';
   const text = now === 'wait' ? `Loading The ${name}` : `The ${name} Did Not Load`;
   const says = box.querySelector('span');
   if (says.textContent !== text) says.textContent = text;
@@ -168,6 +182,11 @@ async function needScan(scan, quietly = false) {
 function slices() {
   const { view, cut, point } = state;
   const sheet = view === 'explore' && cut;
+  if (view === 'views') {
+    standard();
+    return;
+  }
+  shots?.hide();
   const asked = view === 'quiz' && state.quiz && !state.quiz.done && state.quiz.question.kind !== 'find' ? state.quiz.question : null;
   if (!sheet && view !== 'scans' && !asked) {
     brain?.slice(null);
@@ -235,8 +254,48 @@ function slices() {
   }
 }
 
+/** The two linked pictures of a standard view. */
+function standard() {
+  const scan = scanOf(state);
+  if (!painter || !volumes[scan]) {
+    brain?.slice(null);
+    if (got.scan === 'ready') needScan(scan).then((ok) => ok && refresh());
+    status();
+    return;
+  }
+  got.scan = 'ready';
+  status();
+  if (!shots) {
+    shots = new Shots({ state, act, grid, painter, volumes, stage, brain });
+    if (brain) {
+      tour(); // the first view opens like every other, once there is something to see
+      brain.dress(dress({ ...state, open: openOf(state) }));
+    }
+  }
+  shots.show();
+  // The other scan is on its way before it is asked for.
+  const other = scan === 'ct' ? 'mri' : 'ct';
+  if (!volumes[other]) needScan(other, true);
+}
+
+let touring = 0;
+/** A new view shows the plane in the whole brain first, so you see where the cut comes from, and then opens there. */
+function tour() {
+  clearTimeout(touring);
+  state.touring = !calm.matches && !state.flat;
+  if (!state.touring) return;
+  touring = setTimeout(() => {
+    state.touring = false;
+    if (state.view === 'views') refresh();
+  }, 1600);
+}
+
 // --------------------------------------------------------------- the brain
 function tap(found) {
+  if (state.view === 'views') {
+    shots?.touch(found?.point ?? null, true);
+    return;
+  }
   if (state.view === 'explore') act.select(found?.part.name ?? null, found?.part.side, false);
   else if (state.view === 'blood') {
     const artery = found && REGIONS[found.part.name].artery;
@@ -248,6 +307,11 @@ function tap(found) {
 let over = null;
 function hover(found, event) {
   const tip = $('tip');
+  if (state.view === 'views') {
+    shots?.touch(found?.point ?? null, false);
+    tip.hidden = true;
+    return;
+  }
   const { part } = found ?? {};
   $('canvas').classList.toggle('on', Boolean(part) && state.view !== 'scans');
   // The part you picked has its name on it already.
@@ -361,7 +425,8 @@ const act = {
       play(true);
     }
     if (view === 'quiz') state.quiz = null;
-    if (stage) stage.orbit.look(view === 'scans' ? { turn: 0.7, tilt: 0.3 } : view === 'explore' && state.cut ? CUTS[state.cut].look : { turn: 0.95, tilt: 0.2 }, true);
+    if (view === 'views') tour();
+    if (stage) stage.orbit.look(view === 'scans' ? { turn: 0.7, tilt: 0.3 } : view === 'explore' && state.cut ? CUTS[state.cut].look : view === 'views' ? ANGLE[shotOf(state).plane] : { turn: 0.95, tilt: 0.2 }, true);
     if (draw) refresh();
   },
   task(id) {
@@ -390,6 +455,59 @@ const act = {
   },
   colors() {
     state.colors = !state.colors;
+    refresh();
+  },
+  /** A standard view. It starts with its usual scan and window. */
+  shot(id) {
+    const before = shotOf(state).plane;
+    Object.assign(state, { shot: id, film: null, tone: null, found: null });
+    const { plane } = shotOf(state);
+    if (plane !== before) stage?.orbit.look(ANGLE[plane], true);
+    tour();
+    refresh();
+  },
+  nextShot(by) {
+    const at = SHOTS.findIndex(({ id }) => id === state.shot);
+    act.shot(SHOTS[(at + by + SHOTS.length) % SHOTS.length].id);
+  },
+  match: () => stage?.orbit.look(MATCH[shotOf(state).plane], true),
+  open3d(id) {
+    clearTimeout(touring);
+    Object.assign(state, { open: id, touring: false });
+    refresh();
+  },
+  film(id) {
+    Object.assign(state, { film: id, tone: null });
+    refresh();
+  },
+  tone(id) {
+    state.tone = id;
+    refresh();
+  },
+  labels() {
+    state.labels = !state.labels;
+    refresh();
+  },
+  washed() {
+    state.washed = !state.washed;
+    refresh();
+  },
+  level(id) {
+    state.level = id;
+    refresh();
+  },
+  /** Lights a structure of the view in both pictures. */
+  find(index, pointed = false) {
+    state.found = index;
+    if (!pointed && painter) shots?.focus(index);
+    refresh();
+  },
+  score(region) {
+    if (!state.marks.delete(region)) state.marks.add(region);
+    refresh();
+  },
+  clearScore() {
+    state.marks.clear();
     refresh();
   },
   quizStart() {
@@ -510,6 +628,7 @@ function controls() {
     if (turn) stage.orbit.drag(...turn);
     else stage.orbit.zoom(zoom);
   });
+  fillPicker($('picker'), act);
   $('card').tabIndex = -1;
   $('more').onclick = () => act.sheet(state.sheet === 'more' ? 'peek' : 'more');
   $('clear').onclick = () => {
@@ -524,6 +643,10 @@ function controls() {
     if (next.view !== state.view) act.view(next.view, false);
     if (next.task && next.task !== state.task) state.step = 0;
     if (next.view === 'blood') state.artery = null;
+    if (next.shot && next.shot !== state.shot) {
+      act.shot(next.shot);
+      return;
+    }
     Object.assign(state, next);
     if (next.view === 'explore') act.select(next.part ?? null, next.side);
     else refresh();
@@ -566,7 +689,7 @@ let stripFor = '';
 function strip() {
   // Rebuilt only when its buttons change, so a slider being dragged is left alone.
   const { view, cut, half, tags: names, playing: on, step, task, pane, peel, explode, sheet, artery, scan, window: tone, colors } = state;
-  const key = JSON.stringify([view, cut, half, view === 'explore' && seeThrough(state), names, on, step, task, pane, !peel, !explode, small.matches, ...(small.matches ? [sheet, artery, scan, tone, colors] : [])]);
+  const key = JSON.stringify([view, cut, half, view === 'explore' && seeThrough(state), names, on, step, task, pane, !peel, !explode, small.matches, ...(small.matches ? [sheet, artery, scan, tone, colors] : []), ...(view === 'views' ? [state.open, scanOf(state), state.tone, state.shot, state.labels, state.washed] : [])]);
   if (key === stripFor) return;
   const holder = $('strip');
   if (document.activeElement?.type === 'range' && holder.contains(document.activeElement) && stripFor.startsWith(JSON.stringify([view, cut]).slice(0, -1))) {
@@ -667,6 +790,7 @@ function fillStrip(holder) {
     holder.append(make('div', { className: 'group' }, back, run, next), ...(flat ? [] : [make('p', { className: 'note' }, THREAD)]));
   }
   if (view === 'blood' && tight) holder.append(arteryKeys(state, act));
+  if (view === 'views') holder.append(...shotKeys(state, act, tight));
   if (view === 'scans') {
     const seg = segment('Slice', [['axial', 'Axial'], ['coronal', 'Coronal'], ['sagittal', 'Sagittal'], ...(flat ? [] : [['room', '3D']])], pane, (id) => {
       state.pane = id;
@@ -691,6 +815,7 @@ function brief() {
     blood: () => (artery ? [ARTERIES[artery].name, ARTERIES[artery].feeds.text, ARTERIES[artery].color] : ['Four Supply Lines', 'Color shows the main artery for each region. Pick one to see what a blockage does.']),
     scans: () => (spot ? [title(spot.part, spot.side), [units(state), REGIONS[spot.part].does.text].filter(Boolean).join('. '), tint(spot.part)] : [noName(state), units(state) || 'Drag on the slice, or use the slider under it.']),
     quiz: () => [],
+    views: () => [],
   }[view]();
   const holder = $('brief');
   holder.hidden = !text;
@@ -710,9 +835,23 @@ function brief() {
   holder.classList.toggle('long', $('brief-name').offsetHeight > 30);
 }
 
+/** The words under a standard view, rebuilt only when they change. */
+function notes() {
+  const holder = $('notes');
+  const key = JSON.stringify([state.shot, state.level, [...state.marks]]);
+  if (key !== notesFor) {
+    notesFor = key;
+    keepFocus(holder, () => fillNotes(holder, state, act), 'button');
+  }
+  fillLine(state, act);
+  markFinds(holder, state);
+  markPicker($('picker'), state, calm.matches);
+}
+
 let wrote = '';
 let cardFor = '';
 let shown = '';
+let notesFor = '';
 function refresh() {
   const { view, quiz } = state;
   state.buried = view === 'explore' && isBuried(state.part);
@@ -723,19 +862,23 @@ function refresh() {
   lab.dataset.view = view;
   lab.dataset.sheet = state.sheet;
   lab.classList.toggle('told', Boolean(quiz?.reply));
-  lab.classList.toggle('slices', view === 'scans' || Boolean(asking));
-  $('canvas').setAttribute('aria-label', `The brain in 3D. Arrow keys turn it, plus and minus zoom. ${view === 'quiz' ? 'To answer without pointing, press Name It Instead in the panel.' : 'Every part is also in the list under Explore.'}`);
+  lab.classList.toggle('slices', view === 'scans' || view === 'views' || Boolean(asking));
+  $('canvas').setAttribute('aria-label', `The brain in 3D. Arrow keys turn it, plus and minus zoom. ${view === 'quiz' ? 'To answer without pointing, press Name It Instead in the panel.' : view === 'views' ? 'The list of structures has every name.' : 'Every part is also in the list under Explore.'}`);
   frame.dataset.view = view;
   frame.dataset.pane = asking ? quiz.question.plane ?? '' : state.pane;
   frame.classList.toggle('asking', Boolean(asking));
   $('panes').hidden = view !== 'scans' && !asking;
   $('room').hidden = Boolean(asking);
+  for (const id of ['film', 'picker', 'notes', 'key', 'says', 'shot-line']) $(id).hidden = view !== 'views';
+  $('card').hidden = view === 'views';
+  $('lab').classList.toggle('standard', view === 'views');
+  if (view === 'views') notes();
 
   const finding = small.matches && state.sheet === 'find';
   // The card is rebuilt only when what it says changes, so focus and scroll survive.
   const key = JSON.stringify([view, state.part, state.side, state.task, state.artery, state.scan, state.window, state.colors, quiz && [quiz.at, quiz.reply, quiz.done, quiz.score, quiz.words, quiz.loading], finding]);
   const card = $('card');
-  if (key !== cardFor) {
+  if (view !== 'views' && key !== cardFor) {
     cardFor = key;
     keepFocus(card, () => fillCard(card, state, act, finding), '.cta, .back, button');
     card.scrollTop = 0;
@@ -764,16 +907,18 @@ function refresh() {
     }
     brain.peel(view === 'explore' ? state.peel : 0);
     brain.explode(view === 'explore' ? state.explode : 0);
-    brain.dress(dress(state));
+    if (view === 'views') state.colored = colored(shotOf(state));
+    brain.dress(dress(view === 'views' ? { ...state, open: openOf(state) } : state));
     tags.show(state);
     if (view === 'functions') {
       const task = TASKS.find(({ id }) => id === state.task);
       stage.paths.draw(legs(task, state.step, middles));
     } else stage.paths.clear();
     const { goal } = stage.orbit;
-    goal.size = view === 'scans' ? 96 : 92 + (view === 'explore' ? state.explode * 78 : 0);
-    goal.up = view === 'scans' ? 0 : -2;
-    stage.footing(getComputedStyle($('views')).display === 'none' ? 0 : 62);
+    goal.size = view === 'scans' ? 96 : view === 'views' ? 112 : 92 + (view === 'explore' ? state.explode * 78 : 0);
+    goal.up = view === 'scans' || view === 'views' ? 0 : -2;
+    if (view !== 'views') stage.footing(getComputedStyle($('views')).display === 'none' ? 0 : 62);
+    if (view === 'views') stage.footing(30);
     stage.touch();
   }
   strip();

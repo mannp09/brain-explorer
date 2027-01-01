@@ -59,7 +59,20 @@ export function dress(state) {
     };
   }
   if (view === 'scans') return (part) => (part.name === state.spot?.part && part.name !== 'whiteMatter' && (part.side === 'mid' || part.side === state.spot.side) ? { look: 'solid', glow: 0.3 } : state.scan === 'ct' ? none : around(part.name));
+  if (view === 'views') return (part) => standard(state, part);
   return (part) => quiz(state, part);
+}
+
+/** A standard view: whole, cut open, or glass with the structures of the view inside in their own colors. */
+function standard({ open, colored = {}, found }, part) {
+  const color = colored[part.name];
+  const picked = found !== null && color?.index === found;
+  if (open === 'glass') {
+    if (color) return { look: 'solid', color: color.color, glow: picked ? 0.3 : 0.06, dim: found !== null && !picked ? 0.5 : 0 };
+    return part.name === 'whiteMatter' || isDeep(part.name) ? none : veil;
+  }
+  if (open === 'whole' && (part.name === 'whiteMatter' || isDeep(part.name))) return none;
+  return picked ? { look: 'solid', color: color.color, glow: 0.2 } : open === 'open' && part.name !== 'whiteMatter' && !isDeep(part.name) ? { look: 'ghost' } : solid;
 }
 
 function explore(state, part) {

@@ -6,6 +6,7 @@ import { TASKS } from '../src/content/functions.js';
 import { ALSO, GROUPS, REGIONS } from '../src/content/regions.js';
 import * as scans from '../src/content/scans.js';
 import { SOURCES } from '../src/content/sources.js';
+import { NOTE, SHOTS } from '../src/content/views.js';
 import { numberSources } from '../src/core/cite.js';
 
 const statements = [];
@@ -14,7 +15,7 @@ const walk = (value, path) => {
   if (typeof value.text === 'string' && !value.letter) statements.push({ path, ...value });
   for (const [key, child] of Object.entries(value)) walk(child, `${path}.${key}`);
 };
-for (const [name, value] of Object.entries({ REGIONS, TASKS, ARTERIES, FAST, scans: { ...scans } })) walk(value, name);
+for (const [name, value] of Object.entries({ REGIONS, TASKS, ARTERIES, FAST, scans: { ...scans }, SHOTS, NOTE })) walk(value, name);
 
 test('every statement names at least one real source', () => {
   assert.ok(statements.length > 200, `${statements.length} statements`);

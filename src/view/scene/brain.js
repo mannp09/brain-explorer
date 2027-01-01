@@ -32,9 +32,10 @@ export class Brain {
     this.group.updateMatrixWorld(true);
 
     this.cut = makeCut();
+    this.rest = makeCut(); // what the glass leaves out: the same as the cut, or the other side of it
     this.peels = { cortex: { value: OPEN }, white: { value: OPEN }, none: { value: OPEN } };
     this.parts = new Map();
-    const glasses = Object.fromEntries(Object.entries(this.peels).map(([layer, peel]) => [layer, glass(peel, this.cut)]));
+    const glasses = Object.fromEntries(Object.entries(this.peels).map(([layer, peel]) => [layer, glass(peel, this.rest)]));
     this.glasses = Object.values(glasses);
     const seen = {};
     for (const piece of pieces) {
@@ -67,14 +68,15 @@ export class Brain {
     this.meshes = [...this.parts.values()].map((part) => part.mesh);
   }
 
-  /** `choose` returns { look: 'solid' | 'glass' | 'hidden', color?, glow?, dim? } for each part. */
+  /** `choose` returns { look: 'solid' | 'glass' | 'ghost' | 'hidden', color?, glow?, dim? } for each part. */
   dress(choose) {
     for (const part of this.parts.values()) {
       const { look, color, glow = 0, dim = 0, groove = 1 } = choose(part);
       const deep = part.name === 'whiteMatter' ? 0.28 : 1; // its folds are all deep, so shade them lightly
       part.look = look;
-      part.mesh.visible = look === 'solid';
-      part.twin.visible = part.veil.visible = look === 'glass';
+      // A ghost is solid, and its missing half is glass.
+      part.mesh.visible = look === 'solid' || look === 'ghost';
+      part.twin.visible = part.veil.visible = look === 'glass' || look === 'ghost';
       const { material } = part.mesh;
       material.color.copy(color ? tint.set(color) : part.base);
       if (dim) material.color.lerp(shadow, dim);
@@ -100,13 +102,17 @@ export class Brain {
     }
   }
 
-  /** Takes away everything on one side of a flat cut, or nothing when `plane` is null. */
-  slice(plane, point) {
+  /** Takes away everything on one side of a flat cut, or nothing when `plane` is null. `flip` takes the other side, `ghost` leaves glass there. */
+  slice(plane, point, flip = false, ghost = false) {
     const { value } = this.cut;
     if (!plane) value.set(0, 0, 0, OPEN);
     else if (plane === 'sagittal') value.set(1, 0, 0, point[0]);
     else if (plane === 'coronal') value.set(0, 1, 0, point[1]);
     else value.set(0, 0, 1, point[2]);
+    if (plane && flip) value.negate();
+    this.rest.value.copy(value);
+    if (plane && ghost) this.rest.value.negate();
+    for (const { second } of this.glasses) second.uniforms.strength.value = plane && ghost ? 0.5 : 1;
   }
 
   keeps(part, { x, y, z }) {

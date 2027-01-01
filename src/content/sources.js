@@ -4,6 +4,7 @@
 const pubmed = (id) => `https://pubmed.ncbi.nlm.nih.gov/${id}/`;
 const stat = (pmid, nbk, title) => ({ title, where: 'StatPearls', kind: 'Reference', url: `https://www.ncbi.nlm.nih.gov/books/${nbk}/`, pmid });
 const paper = (pmid, title, where) => ({ title, where, kind: 'Paper', url: pubmed(pmid), pmid });
+const rule = (pmid, title, where) => ({ title, where, kind: 'Guideline', url: pubmed(pmid), pmid });
 const page = (url, title, where) => ({ title, where, kind: 'Reference', url });
 const scan = (url, title, where) => ({ title, where, kind: 'Data', url });
 
@@ -34,6 +35,24 @@ export const SOURCES = {
   gerstmann: page('https://eyewiki.org/Gerstmann_Syndrome', 'Gerstmann Syndrome', 'EyeWiki, American Academy of Ophthalmology'),
   lateralMedulla: page('https://www.ninds.nih.gov/health-information/disorders/lateral-medullary-syndrome', 'Lateral Medullary Syndrome', 'NINDS, National Institutes of Health'),
   lockedIn: page('https://www.ninds.nih.gov/health-information/disorders/locked-syndrome', 'Locked-In Syndrome', 'NINDS, National Institutes of Health'),
+  herniation: page('https://www.merckmanuals.com/professional/neurologic-disorders/coma-and-impaired-consciousness/brain-herniation', 'Brain Herniation', 'Merck Manual, Professional Edition'),
+  sah: page('https://www.merckmanuals.com/professional/neurologic-disorders/stroke/subarachnoid-hemorrhage-sah', 'Subarachnoid Hemorrhage', 'Merck Manual, Professional Edition'),
+  nph: page('https://www.merckmanuals.com/professional/neurologic-disorders/delirium-and-dementia/normal-pressure-hydrocephalus', 'Normal-Pressure Hydrocephalus', 'Merck Manual, Professional Edition'),
+  blockage: page('https://www.merckmanuals.com/professional/pediatrics/congenital-neurologic-anomalies/hydrocephalus', 'Hydrocephalus', 'Merck Manual, Professional Edition'),
+  thiamin: page('https://www.merckmanuals.com/professional/nutritional-disorders/vitamin-deficiency-dependency-and-toxicity/thiamin-deficiency', 'Thiamin Deficiency', 'Merck Manual, Professional Edition'),
+  seizures: page('https://www.merckmanuals.com/professional/neurologic-disorders/seizure-disorders/seizure-disorders', 'Seizure Disorders', 'Merck Manual, Professional Edition'),
+  skullNeck: page('https://www.merckmanuals.com/professional/neurologic-disorders/craniocervical-junction-abnormalities/craniocervical-junction-abnormalities', 'Craniocervical Junction Abnormalities', 'Merck Manual, Professional Edition'),
+  pituitary: page('https://www.merckmanuals.com/professional/endocrine-and-metabolic-disorders/pituitary-disorders/pituitary-lesions', 'Pituitary Lesions', 'Merck Manual, Professional Edition'),
+
+  // Guidelines and standards, for the standard views
+  headCtRule: { title: 'ACR-ASNR-SPR Practice Parameter for the Performance of Computed Tomography (CT) of the Head', where: 'American College of Radiology, revised 2025', kind: 'Guideline', url: 'https://gravitas.acr.org/PPTS/DownloadPreviewDocument?DocId=76' },
+  strokeRule: rule(41582814, '2026 Guideline for the Early Management of Patients With Acute Ischemic Stroke', 'American Heart Association and American Stroke Association, Stroke, January 2026. A correction, published in July 2026, was not read for this page'),
+  bleedRule: rule(35579034, '2022 Guideline for the Management of Patients With Spontaneous Intracerebral Hemorrhage', 'American Heart Association and American Stroke Association, Stroke, 2022'),
+  traumaRule: rule(33958108, 'ACR Appropriateness Criteria: Head Trauma, 2021 Update', 'American College of Radiology, J Am Coll Radiol, 2021'),
+  dementiaRule: rule(40409878, 'ACR Appropriateness Criteria: Dementia, 2024 Update', 'American College of Radiology, J Am Coll Radiol, 2025'),
+  epilepsyRule: rule(31135062, 'Recommendations for the use of structural magnetic resonance imaging in the care of patients with epilepsy', 'International League Against Epilepsy, Epilepsia, 2019'),
+  subduralRule: rule(16710968, 'Surgical management of acute subdural hematomas', 'Neurosurgery, 2006'),
+  epiduralRule: rule(16710967, 'Surgical management of acute epidural hematomas', 'Neurosurgery, 2006'),
 
   // StatPearls
   cortex: stat(30725932, 'NBK537247', 'Neuroanatomy, Cerebral Cortex'),
@@ -131,6 +150,31 @@ export const SOURCES = {
   strokePain: paper(32671495, 'Diagnosis, Treatment, and Management of Dejerine-Roussy Syndrome: a Comprehensive Review', 'Curr Pain Headache Rep, 2020'),
   trunkSway: paper(8091078, 'Compartmentalized cerebellar functions upon the stabilization of body posture', 'Rev Neurol (Paris), 1993'),
   flair: paper(9402679, 'Fluid-attenuated inversion recovery (FLAIR): clinical prospectus of current and future applications', 'Top Magn Reson Imaging, 1996'),
+
+  // Papers behind the standard views
+  aspects: paper(10905241, 'Validity and reliability of a quantitative computed tomography score in predicting outcome of hyperacute stroke before thrombolytic therapy (ASPECTS)', 'Lancet, 2000'),
+  aspectsUse: paper(11559501, 'Use of the Alberta Stroke Program Early CT Score (ASPECTS) for assessing CT scans in patients with acute stroke', 'AJNR Am J Neuroradiol, 2001'),
+  bloodCan: paper(9795317, 'A multicenter study to improve emergency medicine residents\u2019 recognition of intracranial emergencies on computed tomography', 'Ann Emerg Med, 1998'),
+  ribbon: paper(2389039, 'Loss of the insular ribbon: another early CT sign of acute middle cerebral artery infarction', 'Radiology, 1990'),
+  basilar: paper(19038918, 'Hyperdense basilar artery sign on unenhanced CT predicts thrombus and outcome in acute posterior circulation stroke', 'Stroke, 2009'),
+  sixHours: paper(21768192, 'Sensitivity of computed tomography performed within six hours of onset of headache for diagnosis of subarachnoid haemorrhage', 'BMJ, 2011'),
+  convexity: paper(20231664, 'Atraumatic convexal subarachnoid hemorrhage: clinical presentation, imaging patterns, and etiologies', 'Neurology, 2010'),
+  traumaCt: paper(16331165, 'Prediction of outcome in traumatic brain injury with computed tomographic characteristics', 'Neurosurgery, 2005'),
+  shift: paper(25488604, 'Assessment of brain midline shift using sonography in neurosurgical ICU patients', 'Crit Care, 2014 (how it measures shift on CT)'),
+  evans: paper(21221031, 'Evans\u2019 index revisited: the need for an alternative in normal pressure hydrocephalus', 'Neurosurgery, 2011'),
+  abc: paper(8711791, 'The ABCs of measuring intracerebral hemorrhage volumes', 'Stroke, 1996'),
+  bleedScore: paper(11283388, 'The ICH score: a simple, reliable grading scale for intracerebral hemorrhage', 'Stroke, 2001'),
+  borderZone: paper(21918038, 'Border zone infarcts: pathophysiologic and imaging characteristics', 'Radiographics, 2011'),
+  handKnob: paper(9055804, 'Localization of the motor hand area to a knob on the precentral gyrus. A new landmark', 'Brain, 1997'),
+  tonsils: paper(4056132, 'Position of cerebellar tonsils in the normal population and in patients with Chiari malformation', 'J Comput Assist Tomogr, 1985'),
+  hummingbird: paper(15985570, 'New and reliable MRI diagnosis for progressive supranuclear palsy', 'Neurology, 2005'),
+  callosalAngle: paper(18500524, 'Clinical impact of the callosal angle in the diagnosis of idiopathic normal pressure hydrocephalus', 'Eur Radiol, 2008'),
+  thiaminScan: paper(18945789, 'MR imaging findings in 56 patients with Wernicke encephalopathy: nonalcoholics may differ from alcoholics', 'AJNR Am J Neuroradiol, 2009'),
+  seizureSide: paper(2183282, 'Temporal lobe seizures: lateralization with MR volume measurements of the hippocampal formation', 'Radiology, 1990'),
+  medialScale: paper(1431963, 'Atrophy of medial temporal lobes on MRI in \u201cprobable\u201d Alzheimer\u2019s disease and normal ageing', 'J Neurol Neurosurg Psychiatry, 1992'),
+  scaleCuts: paper(25752192, 'Practical cut-offs for visual rating scales of medial temporal, frontal and posterior atrophy in Alzheimer\u2019s disease and mild cognitive impairment', 'J Intern Med, 2015'),
+  pineal: paper(19743781, 'Incidence of normal pineal and choroid plexus calcification on brain CT', 'Ethiop Med J, 2009'),
+  cisterns: paper(36619182, 'Sectional Anatomy Quiz IX', 'Asia Ocean J Nucl Med Biol, 2023'),
 
   // The scans and the map themselves
   map: { ...paper(32669554, 'CerebrA, registration and manual label correction of Mindboggle-101 atlas for MNI-ICBM152 template', 'Sci Data, 2020'), kind: 'Data' },

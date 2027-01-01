@@ -29,7 +29,7 @@ export const COMPARE = [
 ];
 
 export const FLECK = said('The white fleck near the front of the CT, on the midline, is as dense as bone. The data set does not say what it is.', 'data', 'hounsfield');
-export const BORROWED = said('This is a different head from the MRI, so near the skull base some colors sit on the wrong spot. Anything as dense as bone is left without color. Do not trust single ridges.', 'data');
+export const BORROWED = said('This CT is a different head from the MRI, so near the skull base some colors sit on the wrong spot. Anything as dense as bone is left without color. Do not trust single ridges.', 'data');
 export const CONVENTION = said('On axial and coronal slices the patient\u2019s right is on your left, as if you faced them. Axial slices are seen from the feet. In the 3D Top view, left is on your left.', 'convention', 'viewing');
 
 export const SIMPLE = [
