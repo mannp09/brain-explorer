@@ -27,7 +27,7 @@ const isMca = (part) => REGIONS[part].artery === 'mca';
 const views = Object.fromEntries(SHOTS.map((shot) => [shot.id, { shot, ...readView(grid, labels, shot, isMca) }]));
 const count = ({ codes }, ...parts) => codes.reduce((sum, code) => sum + (parts.includes(PARTS[code]?.part) ? 1 : 0), 0);
 
-test('there are 13 views in the order they are read, each with both reading levels', () => {
+test('there are 13 views in the order they are read, each with one full reading', () => {
   assert.equal(SHOTS.length, 13);
   assert.equal(new Set(SHOTS.map(({ id }) => id)).size, 13);
   assert.deepEqual([...new Set(SHOTS.map(({ group }) => group))], GROUPS.map(({ id }) => id));
@@ -37,17 +37,48 @@ test('there are 13 views in the order they are read, each with both reading leve
     assert.ok(shot.plane === 'axial' && shot.at > below, `${shot.name} is above the one before it`);
     return shot.at;
   }, -Infinity);
-  for (const { id, scan, window: tone, student, practicing, find } of SHOTS) {
+  for (const shot of SHOTS) {
+    const { id, scan, window: tone, find, read, measure, write, flags } = shot;
     assert.ok(['ct', 'mri'].includes(scan) && WINDOWS[tone], id);
-    for (const key of ['shows', 'taken', 'level', 'hook', 'use']) assert.ok(student[key].text, `${id} ${key}`);
-    for (const key of ['order', 'taken', 'level', 'changes']) assert.ok(practicing[key].text, `${id} ${key}`);
-    assert.ok(practicing.check.length >= 3 && practicing.flags.length, id);
+    for (const key of ['shows', 'hook', 'level', 'taken', 'when', 'next']) assert.ok(shot[key]?.text && shot[key].from.length, `${id} ${key}`);
+    for (const key of ['normal', 'finding']) assert.ok(write[key]?.text && write[key].from.length, `${id} write ${key}`);
+    assert.ok(read.length >= 3 && read.length <= 6, `${id} read`);
+    assert.ok(measure.length >= 1 && measure.length <= 4, `${id} measure`);
+    assert.ok(flags.length && flags.every(({ text, from }) => text && from.length), `${id} flags`);
     assert.ok(find.length >= 3 && find.length <= COLORS.length, id);
+    for (const old of ['student', 'practicing']) assert.ok(!(old in shot), `${id} still has ${old}`);
   }
 });
 
-test('red flags and what they change never rest on our own measurement alone', () => {
-  for (const { id, practicing } of SHOTS) for (const { text, from } of [...practicing.flags, practicing.changes, practicing.order]) {
+test('each step to check opens with its subject, asks a question and points at a structure of its view or at none', () => {
+  for (const { id, find, read } of SHOTS) {
+    for (const { text, find: index } of read) {
+      assert.match(text, /^[A-Z][^:?]*: .*\?/, `${id}: ${text}`);
+      assert.ok(index === null || (Number.isInteger(index) && index >= 0 && index < find.length), `${id}: ${text} points at ${index}`);
+    }
+    assert.ok(read.some(({ find: index }) => index !== null), `${id} lights up something`);
+  }
+});
+
+test('each measurement has a name, a normal value, a value that matters and a published source', () => {
+  for (const { id, measure } of SHOTS) for (const { name, normal, alarm, from } of measure) {
+    assert.ok(name && normal && alarm, `${id}: ${name}`);
+    assert.ok(from.length && from.every((source) => SOURCES[source]), `${id}: ${name} is sourced`);
+    assert.ok(from.some((source) => SOURCES[source].kind !== 'Data'), `${id}: ${name} rests on more than our own measurement`);
+  }
+});
+
+test('the text stays short enough for a narrow panel', () => {
+  for (const { id, shows, hook, level, taken, when, read, measure, write, flags, next } of SHOTS) {
+    for (const { text } of [shows, hook, level, taken, when, ...read, ...flags]) assert.ok(text.length <= 230, `${id}: ${text.length} letters in ${text}`);
+    for (const { text } of [write.normal, write.finding]) assert.ok(text.length <= 280, `${id}: ${text.length} letters in ${text}`);
+    for (const { name, normal, alarm } of measure) for (const cell of [name, normal, alarm]) assert.ok(cell.length <= 130, `${id}: ${cell.length} letters in ${cell}`);
+    assert.ok(next.text.length <= 460, `${id}: ${next.text.length} letters in next`);
+  }
+});
+
+test('red flags, reports and what comes next never rest on our own measurement alone', () => {
+  for (const { id, flags, next, when, write } of SHOTS) for (const { text, from } of [...flags, next, when, write.normal, write.finding]) {
     assert.ok(from.some((source) => SOURCES[source].kind !== 'Data'), `${id}: ${text}`);
   }
 });

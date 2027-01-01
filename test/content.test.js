@@ -15,6 +15,8 @@ const walk = (value, path) => {
   if (typeof value.text === 'string' && !value.letter) statements.push({ path, ...value });
   for (const [key, child] of Object.entries(value)) walk(child, `${path}.${key}`);
 };
+// A measurement is a row of its own, so its name stands for its text.
+for (const { id, measure } of SHOTS) for (const { name, from } of measure) statements.push({ path: `SHOTS.${id}.measure`, text: name, from });
 for (const [name, value] of Object.entries({ REGIONS, TASKS, ARTERIES, FAST, scans: { ...scans }, SHOTS, NOTE })) walk(value, name);
 
 test('every statement names at least one real source', () => {

@@ -39,7 +39,8 @@ export class Film {
     const [width, height] = this.grid.shape(this.view.plane);
     const beside = wide >= WIDE;
     // Room at the sides for names, or for the two edges.
-    const [top, bottom, side] = beside ? [18, 18, 124] : [10, 10, 18];
+    const keys = matchMedia('(min-width: 1321px)').matches ? 56 : 0; // the keys that lie on the foot of the picture
+    const [top, bottom, side] = beside ? [18, 18 + keys, 124] : [10, 10, 18];
     const scale = Math.min((wide - side * 2) / width, (tall - top - bottom) / height);
     return { scale, beside, wide, tall, left: (wide - width * scale) / 2, top: top + (tall - top - bottom - height * scale) / 2, width: width * scale, height: height * scale };
   }

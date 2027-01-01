@@ -16,6 +16,7 @@ import { $, make } from './dom.js';
 import { dress, isBuried, seeThrough } from './dressing.js';
 import { loadBrain, loadCt, loadGrid, loadLabels, loadMri } from './load.js';
 import { BONE, Painter } from './paint.js';
+import { Sheet } from './sheet.js';
 import { fillLine, fillNotes, fillPicker, markFinds, markPicker, shotKeys } from './notes.js';
 import { Panes, describe } from './panes.js';
 import { ANGLE, MATCH, Shots, colored, openOf, scanOf, shotOf } from './shots.js';
@@ -31,12 +32,13 @@ const CUTS = { sagittal: { name: 'Side', axis: 0, look: { turn: -1.15, tilt: 0.1
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 // Up to this width the panel sits under the brain, or beside it on a phone held sideways, and opens on request.
 const small = matchMedia('(max-width: 1000px)');
+const inside = matchMedia('(min-width: 1321px)'); // room for the keys of a standard view inside its two pictures
 
 const state = {
   view: 'explore', part: null, side: null, half: 'both', peel: 0, explode: 0, cut: null, glass: null, buried: false, tags: false,
   point: [4, -14, 12], task: 'hand', step: 0, playing: false, artery: null,
   // The standard views. `film` and `tone` are null until a person picks another scan or window than the usual one.
-  shot: 'ganglia', level: 'student', open: 'open', film: null, tone: null, labels: true, washed: false, found: null, marks: new Set(),
+  shot: 'ganglia', open: 'open', film: null, tone: null, labels: true, washed: false, found: null, marks: new Set(),
   scan: 'mri', window: 'brain', colors: false, pane: 'axial', spot: null, value: undefined, quiz: null, flat: false,
   // The panel on a small screen: 'peek' is a name and a line, 'more' the whole card, 'find' the list, 'tools' the other controls.
   sheet: 'peek',
@@ -492,10 +494,6 @@ const act = {
     state.washed = !state.washed;
     refresh();
   },
-  level(id) {
-    state.level = id;
-    refresh();
-  },
   /** Lights a structure of the view in both pictures. */
   find(index, pointed = false) {
     state.found = index;
@@ -636,7 +634,7 @@ function controls() {
     else act.select(null);
     $('strip').querySelector('button')?.focus({ preventScroll: true });
   };
-  small.addEventListener('change', refresh);
+  for (const media of [small, inside]) media.addEventListener('change', refresh);
   addEventListener('hashchange', () => {
     const next = readLink(location.hash, books);
     if (!next || location.hash === writeLink(state)) return;
@@ -790,7 +788,7 @@ function fillStrip(holder) {
     holder.append(make('div', { className: 'group' }, back, run, next), ...(flat ? [] : [make('p', { className: 'note' }, THREAD)]));
   }
   if (view === 'blood' && tight) holder.append(arteryKeys(state, act));
-  if (view === 'views') holder.append(...shotKeys(state, act, tight));
+  if (view === 'views') holder.append(...shotKeys(state, act, tight, inside.matches));
   if (view === 'scans') {
     const seg = segment('Slice', [['axial', 'Axial'], ['coronal', 'Coronal'], ['sagittal', 'Sagittal'], ...(flat ? [] : [['room', '3D']])], pane, (id) => {
       state.pane = id;
@@ -838,13 +836,17 @@ function brief() {
 /** The words under a standard view, rebuilt only when they change. */
 function notes() {
   const holder = $('notes');
-  const key = JSON.stringify([state.shot, state.level, [...state.marks]]);
+  const key = JSON.stringify([state.shot, [...state.marks]]);
   if (key !== notesFor) {
     notesFor = key;
     keepFocus(holder, () => fillNotes(holder, state, act), 'button');
   }
-  fillLine(state, act);
+  fillLine(state);
   markFinds(holder, state);
+  reading ??= new Sheet($('sheet-tabs'), $('sheet-body'), (index) => act.find(index));
+  const shot = shotOf(state);
+  if (reading.view !== shot) reading.show(shot);
+  if (reading.held !== state.found) reading.mark(state.found);
   markPicker($('picker'), state, calm.matches);
 }
 
@@ -852,6 +854,7 @@ let wrote = '';
 let cardFor = '';
 let shown = '';
 let notesFor = '';
+let reading = null;
 function refresh() {
   const { view, quiz } = state;
   state.buried = view === 'explore' && isBuried(state.part);
@@ -869,7 +872,7 @@ function refresh() {
   frame.classList.toggle('asking', Boolean(asking));
   $('panes').hidden = view !== 'scans' && !asking;
   $('room').hidden = Boolean(asking);
-  for (const id of ['film', 'picker', 'notes', 'key', 'says', 'shot-line']) $(id).hidden = view !== 'views';
+  for (const id of ['film', 'picker', 'notes', 'key', 'says', 'sheet', 'shot-note']) $(id).hidden = view !== 'views';
   $('card').hidden = view === 'views';
   $('lab').classList.toggle('standard', view === 'views');
   if (view === 'views') notes();
@@ -918,7 +921,7 @@ function refresh() {
     goal.size = view === 'scans' ? 96 : view === 'views' ? 112 : 92 + (view === 'explore' ? state.explode * 78 : 0);
     goal.up = view === 'scans' || view === 'views' ? 0 : -2;
     if (view !== 'views') stage.footing(getComputedStyle($('views')).display === 'none' ? 0 : 62);
-    if (view === 'views') stage.footing(30);
+    if (view === 'views') stage.footing(inside.matches ? 88 : 30);
     stage.touch();
   }
   strip();

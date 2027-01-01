@@ -10,7 +10,7 @@ A brain you can take apart, scan and light up. **[Open it](https://mannp09.githu
 - **Functions.** Twelve everyday acts, from moving your right hand to remembering where you parked. Areas light up in order, and each stop is on the correct side.
 - **Blood.** Four main supply lines, what a blocked one tends to do, and the FAST test.
 - **Scans.** MRI and CT in three linked planes with a crosshair, region colors, and real CT windows: brain, subdural, stroke and bone.
-- **Views.** Thirteen standard scan views in reading order. The plane stands in the 3D brain, which opens there, next to the matching CT or MRI slice. Point at either picture and the same spot is marked in both. Two reading levels: Student and Practicing. The two ASPECTS levels come with the ten regions to mark and the score that is left.
+- **Views.** Thirteen standard scan views in reading order. The plane stands in the 3D brain, which opens there, next to the matching CT or MRI slice. Point at either picture and the same spot is marked in both. Beside them, one panel reads the slice the way it is read in practice: what to check and in what order, what to measure and where normal ends, how it is written in a report, and when it is ordered. Press a step and the structure lights up in both pictures. The two ASPECTS levels come with the ten regions to mark and the score that is left.
 - **Quiz.** Find the part, name the slice.
 
 ## How It Works

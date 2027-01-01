@@ -1,32 +1,33 @@
-/* Standard views: one row of names, the brain and its scan side by side, the structures, and four cards. */
+/* Standard views: a row of small pictures, the brain and its scan side by side, the structures under them, and the reading beside them. */
 .standard { --left: #ff9f0a; --right: #64d2ff; }
+.standard .first { max-width: 1480px; }
 
 /* The picker */
 .picker { display: flex; align-items: center; gap: 8px; }
 .picker select { display: none; }
 .picker .round svg { stroke-width: 2.2; }
-.chip-row { position: relative; flex: 1; min-width: 0; margin-right: 8px; overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); }
-.chip-row::-webkit-scrollbar { display: none; }
-.chips { display: flex; align-items: center; gap: 2px; width: max-content; padding-right: 40px; }
-.chips span { padding: 0 8px 0 4px; font-size: 13px; font-weight: 600; white-space: nowrap; color: #6e6e73; }
-.chips button + span { margin-left: 10px; padding-left: 16px; border-left: 1px solid var(--hair); }
-.chips button { min-height: 44px; padding: 0 12px; border: 0; border-radius: 980px; background: transparent; color: var(--ink-2); font-size: 14px; font-weight: 600; white-space: nowrap; transition: color 0.2s, background-color 0.2s; }
-.chips button:hover { color: #fff; }
-.chips button:focus-visible { outline-offset: -2px; }
-.chips button[aria-pressed='true'] { background: var(--ink); color: #000; }
-
-.shot-line { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; margin: 8px 0 10px; }
-.shot-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; }
-.shot-title b { font-size: 21px; letter-spacing: -0.02em; }
-.shot-title span { font-size: 15px; color: var(--ink-2); }
+.reel { flex: 1; min-width: 0; display: flex; gap: 14px; padding: 2px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; }
+.reel::-webkit-scrollbar { display: none; }
+.set { flex: 1 0 auto; display: grid; align-content: start; }
+.set + .set { padding-left: 14px; border-left: 1px solid var(--hair); }
+.set span { padding-left: 6px; font-size: 12px; font-weight: 600; line-height: 1.3; color: var(--ink-2); }
+.set-row { display: flex; gap: 4px; }
+.reel button { flex: 1 0 78px; max-width: 116px; display: grid; align-content: start; gap: 6px; padding: 5px 4px 7px; border: 0; border-radius: 14px; background: transparent; color: var(--ink-2); font-size: 12px; font-weight: 600; line-height: 1.2; text-align: center; scroll-snap-align: center; transition: color 0.2s, background-color 0.2s; }
+.reel i { display: block; width: 76px; height: 76px; margin: 0 auto; border-radius: 8px; background: #000 url('../views.webp') no-repeat 0 0 / 500% 300%; opacity: 0.72; transition: opacity 0.2s; }
+.reel button:hover { color: #fff; }
+.reel button:hover i { opacity: 1; }
+.reel button:focus-visible { outline-offset: -2px; }
+.reel button[aria-pressed='true'] { background: var(--control-on); color: #fff; }
+.reel button[aria-pressed='true'] i { opacity: 1; }
 
 /* The two pictures */
-.standard .lab { grid-template-columns: minmax(0, 1fr); height: clamp(440px, calc(100svh - 372px), 700px); }
+.standard .lab { height: auto; margin-top: 10px; }
+.standard .stage { flex: none; height: clamp(340px, calc(100svh - 500px), 470px); }
 .standard .work { gap: 10px; }
 .standard .side { display: none; }
 .stage[data-view='views'] { overflow: visible; border-radius: 0; }
 .stage[data-view='views']::after { display: none; }
-.stage[data-view='views'] :is(.room, .film) { width: calc(50% - 10px); border-radius: 28px; overflow: hidden; }
+.stage[data-view='views'] :is(.room, .film) { width: calc(50% - 6px); border-radius: 28px; overflow: hidden; }
 .stage[data-view='views'] .room { right: auto; }
 .stage[data-view='views'] :is(.room, .film)::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14); pointer-events: none; }
 .stage[data-view='views'] .views { display: none; }
@@ -57,27 +58,15 @@
 .says { min-height: 22px; text-align: center; font-size: 15px; font-weight: 600; line-height: 22px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* The structures */
-.find { margin-top: 20px; padding: 18px 20px; }
-.notes h3 { margin-bottom: 8px; font-size: 18px; }
-.finds { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px 12px; margin: 0 -10px -6px; }
-.finds li { padding: 0 10px 8px; border-radius: 14px; transition: background-color 0.2s; }
-.finds button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0; border: 0; background: none; text-align: left; font-size: 15px; font-weight: 600; line-height: 1.25; color: var(--ink); }
-.finds i { flex: none; min-width: 26px; height: 24px; padding: 0 5px; border-radius: 12px; display: grid; place-items: center; background: var(--dot); font-size: 12px; font-weight: 700; font-style: normal; color: #000; }
-.finds p { margin-top: -6px; padding-left: 36px; font-size: 14px; line-height: 1.4; color: var(--ink-2); text-wrap: pretty; }
-.finds li:hover { background: rgb(255 255 255 / 0.04); }
-.finds li:has(button[aria-pressed='true']) { background: rgb(255 255 255 / 0.1); }
-.find-note { display: none; }
-
-/* The words */
-.words { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
-.words .card { padding: 20px; }
-.words p, .words li { font-size: 15px; line-height: 1.42; text-wrap: pretty; color: #d2d2d7; }
-.words ol, .words ul { padding-left: 18px; display: grid; gap: 7px; }
-.words li::marker { color: var(--ink-2); }
-.words .flags > ul li::marker { color: var(--down); }
-.words h4 { margin-bottom: 4px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
-.sub { margin-top: 14px; padding-top: 12px; border-top: 1px solid rgb(255 255 255 / 0.1); }
-.notes > .note { margin-top: 18px; }
+.lab[data-view='views'] .strip .pill[aria-pressed='true'] { background: var(--control-on); color: #fff; }
+.finds { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.finds button { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 13px 0 7px; border: 0; border-radius: 980px; background: var(--control); font-size: 13px; font-weight: 600; line-height: 1.2; white-space: nowrap; transition: background-color 0.2s; }
+.finds button:hover { background: #2c2c2e; }
+.finds button[aria-pressed='true'] { background: var(--button); color: #fff; }
+.finds i { min-width: 22px; height: 22px; padding: 0 5px; border-radius: 11px; display: grid; place-items: center; background: var(--dot); font-size: 11px; font-weight: 700; font-style: normal; color: #000; }
+.find-note:not(:empty) { max-width: 760px; margin: 12px auto 0; font-size: 15px; line-height: 1.42; text-align: center; text-wrap: pretty; color: #d2d2d7; }
+.find-note b { color: var(--ink); }
+.shot-note { margin-top: 18px; max-width: 980px; }
 
 .score { display: grid; grid-template-columns: minmax(200px, 1fr) auto auto; align-items: center; gap: 14px 28px; margin-top: 16px; padding: 18px 20px; }
 .score h3 { margin-bottom: 2px; }
@@ -90,17 +79,43 @@
 .total b { margin-right: 5px; font-size: 40px; letter-spacing: -0.03em; color: var(--ink); }
 
 @media (min-width: 1001px) and (max-height: 820px) {
-  .standard .lab { height: clamp(400px, calc(100svh - 286px), 640px); }
+  .standard .stage { height: clamp(330px, calc(100svh - 420px), 440px); }
+}
+/* Wide enough: the keys lie on the foot of the picture they change. */
+@media (min-width: 1321px) {
+  .standard .stage { height: clamp(360px, calc(100svh - 440px), 490px); }
+  .standard .strip { order: 1; position: relative; z-index: 3; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-top: -68px; padding: 0 14px; pointer-events: none; }
+  .standard .strip .group { flex-wrap: nowrap; padding-inline: 0 12px; pointer-events: auto; }
+  .standard .strip .group + .group { padding-inline: 12px 0; }
+  .standard .strip .group > :last-child { margin-left: auto; }
+  .standard .strip .group:has([data-key='Colors']) > :nth-last-child(2) { margin-left: auto; }
+  .standard .strip .group:has([data-key='Colors']) > :last-child { margin-left: 0; }
+  .standard .says { order: 2; margin-top: 12px; }
+  .standard .brief { order: 3; }
+  .standard .notes { order: 4; }
+  .standard .key { bottom: 70px; }
+}
+@media (pointer: coarse) {
+  .finds button { min-height: 44px; }
+}
+@media (max-width: 1120px) {
+  .standard .lab { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; gap: 0; }
+  .standard .work { display: flex; }
+  .standard .stage { height: clamp(300px, 46vw, 460px); }
+  .score { grid-template-columns: 1fr auto; }
+  .score > :first-child { grid-column: span 2; }
 }
 @media (max-width: 1000px) {
-  .standard .lab { height: max(420px, calc(100svh - 300px)); }
   .lab[data-view='views'] .brief { display: none; }
   .lab[data-view='views'] .strip .group { flex-wrap: nowrap; }
   .lab[data-view='views'] .strip .group > * { flex: 1 1 auto; }
   .lab[data-view='views'] .strip select { width: auto; }
-  .finds, .words { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .score { grid-template-columns: 1fr auto; }
-  .score > :first-child { grid-column: span 2; }
+}
+@media (min-width: 735px) and (max-width: 1120px) and (min-height: 900px) {
+  .standard .work { display: contents; }
+  .standard .lab { display: flex; flex-direction: column; gap: 10px; }
+  .standard .lab:has(.step[aria-pressed='true']) .stage { position: sticky; top: 48px; z-index: 4; background: #000; box-shadow: 22px 0 0 #000, -22px 0 0 #000; }
+  .standard .lab:has(.step[aria-pressed='true']) .step { scroll-margin-top: calc(70px + 46vw); }
 }
 /* Upright phones: a menu for the row, the brain on top of the scan, and the structures in one row under them. */
 @media (max-width: 734px) {
@@ -108,14 +123,16 @@
   .standard .hero { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .standard { padding-top: 6px; }
   .picker { position: sticky; top: 48px; z-index: 5; margin-inline: -22px; padding: 4px 22px; background: rgb(0 0 0 / 0.86); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
-  .picker .chip-row { display: none; }
-  .picker select { display: block; order: 1; flex: 1; min-width: 0; padding-left: 38px; text-align: center; text-align-last: center; text-overflow: ellipsis; }
+  .picker .reel { display: none; }
+  .picker select { display: block; order: 1; flex: 1; min-width: 0; padding-left: 38px; text-align: center; text-align-last: center; text-overflow: ellipsis; font-size: 16px; }
   .picker .round:last-child { order: 2; }
-  .shot-line { margin: 0 0 6px; }
-  .shot-title b { display: none; }
-  .shot-title span { font-size: 13px; }
-  .shot-line .seg button { padding: 0 12px; font-size: 13px; }
-  .standard .lab { gap: 6px; height: max(400px, calc(100svh - 264px)); }
+  .standard .work { gap: 6px; }
+  .standard .lab { margin-top: 0; }
+  .standard .stage { height: max(330px, calc(100svh - 330px)); }
+  .standard .work { display: contents; }
+  .standard .lab { display: flex; flex-direction: column; gap: 6px; }
+  .standard .lab:has(.step[aria-pressed='true']) .stage { position: sticky; top: calc(100px - 0.48 * max(330px, calc(100svh - 330px))); z-index: 4; background: #000; box-shadow: 22px 0 0 #000, -22px 0 0 #000; }
+  .standard .lab:has(.step[aria-pressed='true']) .step { scroll-margin-top: calc(116px + 0.52 * max(330px, calc(100svh - 330px))); }
   .stage[data-view='views'] :is(.room, .film) { width: auto; border-radius: 22px; }
   .stage[data-view='views'] .room { inset: 0 0 calc(52% + 4px); }
   .film { inset: calc(48% + 4px) 0 0; }
@@ -124,16 +141,11 @@
   .lab[data-view='views'] .strip .group { gap: 6px; }
   .lab[data-view='views'] .strip :is(.pill, select) { padding-inline: 12px; font-size: 13px; }
   .lab[data-view='views'] .strip select { padding-right: 28px; background-position: right 6px center; }
-  .find { margin: 8px -22px 0; padding: 0; border-radius: 0; background: none; }
-  .find h3, .finds p { display: none; }
-  .finds { display: flex; gap: 8px; margin: 0; padding: 0 22px; overflow-x: auto; scrollbar-width: none; }
+  .finds { flex-wrap: nowrap; justify-content: flex-start; margin: 2px -22px 0; padding: 0 22px; overflow-x: auto; scrollbar-width: none; }
   .finds::-webkit-scrollbar { display: none; }
-  .finds li, .finds li:hover, .finds li:has(button[aria-pressed='true']) { flex: none; padding: 0; background: none; }
-  .finds button { gap: 8px; padding: 0 14px 0 10px; border-radius: 980px; background: var(--control); white-space: nowrap; font-size: 13px; }
+  .finds button { flex: none; }
   .finds button:focus-visible { outline-offset: -2px; }
-  .finds button[aria-pressed='true'] { background: var(--ink); color: #000; }
-  .find-note:not(:empty) { display: block; padding: 10px 22px 0; font-size: 15px; line-height: 1.42; color: #d2d2d7; }
-  .words { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .find-note:not(:empty) { text-align: left; }
   .score { grid-template-columns: 1fr; border-radius: 22px; padding: 18px; }
   .score > :first-child { grid-column: auto; }
   .score .pill { min-width: 0; padding: 0; }
@@ -143,11 +155,14 @@
 /* A phone on its side: the two pictures beside each other fill the screen, and the keys follow. */
 @media (max-width: 1000px) and (max-height: 500px) and (orientation: landscape) {
   .standard .first { display: block; height: auto; }
-  .standard .first .lab { display: flex; height: max(330px, calc(100svh - 60px)); }
+  .standard .first .lab { display: grid; }
+  .picker .reel { display: none; }
+  .picker select { display: block; order: 1; flex: 1; min-width: 0; text-align: center; text-align-last: center; }
+  .picker .round:last-child { order: 2; }
+  .standard .first .stage { height: max(230px, calc(100svh - 156px)); }
   .standard .modes { margin-bottom: 8px; }
   .standard .strip { flex-wrap: nowrap; }
   .standard .strip .group { width: auto; flex-wrap: nowrap; }
 }
 /* Without WebGL the scan has the whole stage. */
 .flat .stage[data-view='views'] .film { inset: 0; width: auto; }
-.standard .lab.flat { height: clamp(440px, calc(100svh - 372px), 700px); }

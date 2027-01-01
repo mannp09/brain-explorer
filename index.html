@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="styles/page.css">
   <link rel="stylesheet" href="styles/lab.css">
   <link rel="stylesheet" href="styles/views.css">
+  <link rel="stylesheet" href="styles/sheet.css">
 </head>
 <body>
   <a class="skip" href="#lab">Skip to the brain</a>
@@ -46,10 +47,6 @@
 
         <p class="notice" id="notice" hidden>This browser cannot draw in 3D. Everything else works.</p>
         <div class="picker" id="picker" role="group" aria-label="Standard views" hidden></div>
-        <div class="shot-line" id="shot-line" hidden>
-          <p class="shot-title"><b id="shot-name"></b><span id="shot-fact"></span></p>
-          <div id="shot-level"></div>
-        </div>
         <div class="lab">
           <div class="work">
             <div class="stage" id="stage">
@@ -76,10 +73,16 @@
               <button type="button" class="round" id="clear" aria-label="Clear The Pick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
               <button type="button" class="pill" id="more" aria-controls="card" aria-expanded="false">More</button>
             </div>
+            <section class="notes" id="notes" aria-label="Structures in this view" hidden></section>
           </div>
           <aside class="card side" id="card" aria-label="Details"></aside>
+          <aside class="sheet" id="sheet" aria-label="About this view" hidden>
+            <header class="sheet-head"><h3 id="shot-name"></h3><p id="shot-fact"></p></header>
+            <div class="seg reads" id="sheet-tabs" role="tablist" aria-label="About this view"></div>
+            <div class="sheet-body" id="sheet-body" role="tabpanel" tabindex="0"></div>
+          </aside>
         </div>
-        <section class="notes" id="notes" aria-label="About this view" hidden></section>
+        <p class="note shot-note" id="shot-note" hidden></p>
       </div>
       <p class="content note foot">For learning, not medical advice. If you think someone is having a stroke, call 911.</p>
     </section>
